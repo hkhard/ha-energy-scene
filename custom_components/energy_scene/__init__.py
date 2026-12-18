@@ -5,11 +5,10 @@ import logging
 import os
 
 import voluptuous as vol
-from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
+from homeassistant.core import CoreState, HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
@@ -17,6 +16,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import generator, scene
 from .files import async_register_files
+from .resource import async_register_card
 from .const import (
     CARD_FILE, CONF_GOOGLE_API_KEY, CONF_IMAGE_API_KEY, CONF_IMAGE_MODEL, CONF_LOCATION,
     CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, STATIC_URL,
@@ -27,7 +27,7 @@ from .statnett import SwedenGridCoordinator
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR]
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 SERVICE_SCHEMA = vol.Schema({
     vol.Optional("latitude"): vol.Coerce(float),
@@ -43,7 +43,12 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     path = os.path.join(os.path.dirname(__file__), "frontend")
     await hass.http.async_register_static_paths([StaticPathConfig(STATIC_URL, path, False)])
     await async_register_files(hass)
-    add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={VERSION}")
+    if hass.state is CoreState.running:
+        await async_register_card(hass, VERSION)
+    else:  # lovelace resources are loaded lazily, wait until HA is up
+        async def _on_started(_event) -> None:
+            await async_register_card(hass, VERSION)
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, _on_started)
     return True
 
 

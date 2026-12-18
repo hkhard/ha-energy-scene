@@ -39,6 +39,10 @@ Output lives in `/config/www/energy_scene/`: `scene.json` plus the images. Old d
 type: custom:energy-scene-card
 ```
 
+The integration adds the card to Dashboards → Resources itself (and bumps `?v=` on updates), so
+no manual resource is needed. Reload the browser once after installing. With YAML-mode
+dashboards it injects the script on page load instead.
+
 It reads `/energy_scene_files/scene.json` (served by the integration from `/config/www/energy_scene/`) and lays everything out automatically from the
 detected features: boxes next to the solar roof, car, plants, flows from the pylon that feeds the
 house, Norway's interconnector to the left edge, Finland / Denmark / Germany / Poland / Lithuania

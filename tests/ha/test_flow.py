@@ -30,9 +30,9 @@ async def fake_pipeline(*args, **kwargs):
 def no_frontend(hass):
     # the real frontend needs the hass_frontend package; pretend it (and http) are loaded
     from unittest.mock import AsyncMock, MagicMock
-    hass.config.components.update({"frontend", "http"})
+    hass.config.components.update({"frontend", "http", "lovelace"})
     hass.http = MagicMock(async_register_static_paths=AsyncMock())
-    with patch("custom_components.energy_scene.add_extra_js_url"), \
+    with patch("custom_components.energy_scene.async_register_card"), \
          patch("custom_components.energy_scene.statnett.SwedenGridCoordinator._async_update_data",
                side_effect=lambda *a: grid_data()):
         yield
