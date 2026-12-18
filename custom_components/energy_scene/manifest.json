@@ -1,12 +1,19 @@
 {
   "domain": "energy_scene",
   "name": "Energy Scene",
-  "codeowners": [],
+  "codeowners": [
+    "@hkhard"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "frontend", "lovelace"],
+  "dependencies": [
+    "http",
+    "frontend",
+    "lovelace"
+  ],
   "documentation": "https://github.com/hkhard/ha-energy-scene/blob/main/docs/user/README.md",
-  "issue_tracker": "https://github.com/hkhard/ha-energy-scene/issues",
+  "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/hkhard/ha-energy-scene/issues",
   "requirements": [],
-  "version": "0.3.3"
+  "version": "0.3.4"
 }

@@ -23,9 +23,9 @@ Poland and Lithuania.
 
 1. **Get API keys.** You need a Google Maps key (Maps Static, Street View Static, Geocoding) and a
    Gemini key from [AI Studio](https://aistudio.google.com/apikey). See [API keys](docs/user/02-api-keys.md).
-2. **Install.** In the Home Assistant Terminal add-on, run `sh ha-install.sh` (see
-   [Installation](docs/user/03-installation.md)). It sets up a read-only deploy key, clones this
-   private repo and restarts Home Assistant.
+2. **Install.** Add this repo to HACS as a custom repository (type Integration), or run
+   `sh ha-install.sh` in the Terminal add-on while the repo is private. See
+   [Installation](docs/user/03-installation.md).
 3. **Add the integration.** Go to Settings → Devices & services → Add integration → **Energy Scene**.
    Enter the keys, place the pin on your house, pick your sensors and wait 1 to 3 minutes for the
    drawing. Then accept the preview.
@@ -57,6 +57,6 @@ open http://localhost:8000/examples/demo.html     # controls for sun, weather, w
 
 ## Status
 
-Version **0.3.3**. Private repository, installed with a deploy key (not HACS). Requires Home
+Version **0.3.4**. Installs with HACS (custom repository) or the install script. Requires Home
 Assistant 2024.11 or newer. Grid data covers Sweden only. The scene itself works anywhere
 Google Maps has imagery.

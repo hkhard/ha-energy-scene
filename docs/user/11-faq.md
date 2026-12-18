@@ -32,7 +32,8 @@ One Energy Scene entry per Home Assistant. For a second picture, generate it els
 `images:` on a second card.
 
 **Is it in HACS?**
-No, the repository is private. Install and update with the scripts ([chapter 3](03-installation.md)).
+You can add it to HACS as a custom repository once the repository is public. While it is private,
+use the install script. Both are in [chapter 3](03-installation.md).
 
 ## Privacy: what is sent where
 

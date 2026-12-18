@@ -71,8 +71,17 @@ All four checks must pass before committing. The HA tests take a few seconds.
 
 ## Deployment
 
-The repo is private (`hkhard/ha-energy-scene`). The user's Home Assistant pulls it with a
-read-only deploy key and runs `scripts/ha-update.sh`. After pushing a fix, tell the user to run:
+The repo is `hkhard/ha-energy-scene`. It is HACS ready (`hacs.json`, `brand/icon.png`, sorted
+`manifest.json`, `.github/workflows/validate.yml` runs hassfest, the HACS action and the tests).
+HACS only works when the repo is public.
+
+Releasing: bump the version in `manifest.json`, `__init__.py` `VERSION`, the card's `VERSION`
+and both `?v=` imports, and `README.md`. Commit, then `git tag vX.Y.Z && git push origin HEAD
+--tags`. `.github/workflows/release.yml` checks the tag against `manifest.json` and creates the
+GitHub release that HACS offers as an update.
+
+The user's box currently pulls with a read-only deploy key and `scripts/ha-update.sh`. After
+pushing a fix, tell the user to run:
 
 ```sh
 sh /config/energy-scene-src/scripts/ha-update.sh
