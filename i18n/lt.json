@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Jau sukonfigūruota. Norėdami iš naujo nupiešti sceną, naudokite Konfigūruoti iš naujo.",
+        "reconfigure_successful": "Scena atnaujinta."
+      },
+      "progress": {
+        "generate": "Piešiame jūsų namą: gaunamos palydovinės ir Street View nuotraukos, nudažoma dienos scena, ji peršviečiama prieblandai ir nakčiai, randami stogas, automobilis, vėjo jėgainės, kaminai ir vanduo. Tai trunka 1-3 minutes."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Google raktui reikia Maps Static, Street View Static ir Geocoding API. Gemini gali naudoti tą patį raktą, jei Gemini API įjungta.",
+          "data": {
+            "google_api_key": "Google Maps API raktas",
+            "image_provider": "Vaizdų generatorius",
+            "image_api_key": "Vaizdų generatoriaus API raktas (tuščias = Google raktas)",
+            "image_model": "Modelis (tuščias = numatytasis)"
+          }
+        },
+        "location": {
+          "title": "Jūsų namas",
+          "description": "Pažymėkite adatą ant savo namo. Adresas pakeičia adatą.",
+          "data": {
+            "location": "Namo vieta",
+            "address": "Adresas (neprivaloma)",
+            "heading": "Street View kryptis laipsniais (tuščias = į namą)",
+            "extra_prompt": "Papildomi norai piešiniui",
+            "grid_country": "Rodoma energetikos sistema (gamyba, vartojimas ir tarpvalstybiniai srautai)"
+          }
+        },
+        "entities": {
+          "title": "Ką rodyti ant namo",
+          "description": "Visa neprivaloma. Tai valdo langelius ir animuotus srautus, kai kortelė neturi rankinio išdėstymo.",
+          "data": {
+            "solar_power": "Saulės energija",
+            "grid_power": "Tinklo galia (+ importas / - eksportas)",
+            "battery_power": "Baterijos galia (+ kraunama / - iškraunama)",
+            "battery_soc": "Baterijos lygis",
+            "ev_power": "Elektromobilio kroviklio galia",
+            "house_power": "Namo vartojimas",
+            "spot_price": "Biržos kaina",
+            "outdoor_temperature": "Lauko temperatūra (jutiklis ar orai)",
+            "wind_speed": "Vietinis vėjo greitis (sukasi jėgainės)",
+            "regenerate": "Nupiešti naują sceną"
+          }
+        },
+        "preview": {
+          "title": "Jūsų scena",
+          "description": "**Diena**\n\n![diena]({day})\n\n**Prieblanda**\n\n![prieblanda]({dusk})\n\n**Naktis**\n\n![naktis]({night})\n\nRasta: {features}\n\nĮspėjimai: {warnings}",
+          "data": {
+            "action": "Ką daryti toliau?",
+            "extra_prompt": "Papildomi norai (naudojami perpiešiant)"
+          }
+        },
+        "failed": {
+          "title": "Piešimas nepavyko",
+          "description": "{error}",
+          "data": {
+            "action": "Ką daryti toliau?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Nėra (tik nuotraukos)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Naudoti šią sceną",
+          "redraw": "Piešti dar kartą",
+          "change_location": "Keisti vietą"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Bandyti dar kartą",
+          "edit_settings": "Redaguoti nustatymus"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Gamyba"
+        },
+        "consumption": {
+          "name": "Vartojimas"
+        },
+        "hydro": {
+          "name": "Hidroenergija"
+        },
+        "wind": {
+          "name": "Vėjo energija"
+        },
+        "nuclear": {
+          "name": "Branduolinė energija"
+        },
+        "thermal": {
+          "name": "Šiluminė energija"
+        },
+        "other": {
+          "name": "Kita gamyba"
+        },
+        "import": {
+          "name": "Importas"
+        },
+        "export": {
+          "name": "Eksportas"
+        },
+        "net_export": {
+          "name": "Grynasis eksportas"
+        },
+        "wind_share": {
+          "name": "Vėjo dalis"
+        },
+        "fossil_free_share": {
+          "name": "Bestiestinio kuro dalis"
+        },
+        "solar": {
+          "name": "Saulės energija"
+        },
+        "fossil": {
+          "name": "Iškastinio kuro energija"
+        },
+        "exchange": {
+          "name": "Mainai {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Generuoti sceną",
+        "description": "Perpiešti sceną (diena, prieblanda, naktis + detalės) ir ją aktyvuoti.",
+        "fields": {
+          "latitude": {
+            "name": "Platuma",
+            "description": "Pagal numatytuosius nustatymus sukonfigūruotas namas."
+          },
+          "longitude": {
+            "name": "Ilguma",
+            "description": "Pagal numatytuosius nustatymus sukonfigūruotas namas."
+          },
+          "address": {
+            "name": "Adresas",
+            "description": "Geokoduojamas vietoj platumos ir ilgumos."
+          },
+          "heading": {
+            "name": "Kryptis",
+            "description": "Street View kryptis laipsniais."
+          },
+          "extra_prompt": {
+            "name": "Papildoma užklausa",
+            "description": "Papildomi nurodymai."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Nėra",
+  "grid_sources": {
+    "statnett": "Statnett, tiesiogiai",
+    "rte": "RTE, tiesiogiai",
+    "energy_charts": "Energy-Charts, 1-5 h vėlavimas"
+  },
+  "device": "Elektros sistema: {country}",
+  "card": {
+    "wind": "Vėjas",
+    "hydro": "Hidro",
+    "nuclear": "Branduolinė",
+    "other": "KCGE, saulė ir kita",
+    "other_plain": "Kita",
+    "solar_nat": "Saulė",
+    "fossil": "Iškastinis",
+    "thermal": "Šiluminė",
+    "share": "gamybos",
+    "solar": "Saulės elektrinės",
+    "home": "Namai",
+    "car": "Automobilis",
+    "battery": "Baterija",
+    "buys": "Perka",
+    "sells": "Parduoda",
+    "charging": "Kraunasi",
+    "price": "Biržos kaina",
+    "weather": "Lauke",
+    "mix": "Dabartinis energijos miksas",
+    "production": "gamyba",
+    "consumption": "vartojimas",
+    "export": "eksportas",
+    "import": "importas",
+    "net_export": "grynasis eksportas",
+    "fossil_free": " be iškastinio kuro",
+    "wind_share": " vėjo",
+    "borders": "Jungtys",
+    "system": "Elektros sistema dabar: {country}",
+    "load_error": "Nepavyko įkelti {url}: {error}. Paleiskite Energy Scene sąranką arba nustatykite \"image:\"."
+  }
+}

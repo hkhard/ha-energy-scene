@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Već je konfigurirano. Upotrijebite Rekonfiguriraj da ponovno iscrtate scenu.",
+        "reconfigure_successful": "Scena je ažurirana."
+      },
+      "progress": {
+        "generate": "Iscrtavanje vaše kuće: dohvaćanje satelitskih fotografija i fotografija Street View, slikanje dnevne scene, prilagodba osvjetljenja za sumrak i noć te pronalaženje krova, automobila, vjetroturbina, dimnjaka i vode. To traje 1-3 minute."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Google ključu su potrebni API-ji Maps Static, Street View Static i Geocoding. Gemini može koristiti isti ključ ako je za njega omogućen Gemini API.",
+          "data": {
+            "google_api_key": "API ključ za Google Maps",
+            "image_provider": "Generator slika",
+            "image_api_key": "API ključ generatora slika (prazno = Google ključ)",
+            "image_model": "Model (prazno = zadani)"
+          }
+        },
+        "location": {
+          "title": "Vaša kuća",
+          "description": "Postavite pribadaču na svoju kuću. Adresa zamjenjuje pribadaču.",
+          "data": {
+            "location": "Lokacija kuće",
+            "address": "Adresa (neobavezno)",
+            "heading": "Smjer Street View u stupnjevima (prazno = prema kući)",
+            "extra_prompt": "Dodatne želje za crtež",
+            "grid_country": "Elektroenergetski sustav za prikaz (proizvodnja, potrošnja i prekogranični tokovi)"
+          }
+        },
+        "entities": {
+          "title": "Što treba prikazati na kući",
+          "description": "Sve je neobavezno. Ova polja određuju okvire i animirane tokove kada kartica nema ručni raspored.",
+          "data": {
+            "solar_power": "Snaga solarnih panela",
+            "grid_power": "Snaga mreže (+ uvoz / - izvoz)",
+            "battery_power": "Snaga baterije (+ punjenje / - pražnjenje)",
+            "battery_soc": "Razina baterije",
+            "ev_power": "Snaga punjenja električnog automobila",
+            "house_power": "Potrošnja kuće",
+            "spot_price": "Spot cijena",
+            "outdoor_temperature": "Vanjska temperatura (senzor ili vrijeme)",
+            "wind_speed": "Lokalna brzina vjetra (pokreće turbine)",
+            "regenerate": "Nacrtaj novu scenu"
+          }
+        },
+        "preview": {
+          "title": "Vaša scena",
+          "description": "**Dan**\n\n![dan]({day})\n\n**Sumrak**\n\n![sumrak]({dusk})\n\n**Noć**\n\n![noć]({night})\n\nPronađeno: {features}\n\nUpozorenja: {warnings}",
+          "data": {
+            "action": "Što sada?",
+            "extra_prompt": "Dodatne želje (koriste se pri ponovnom crtanju)"
+          }
+        },
+        "failed": {
+          "title": "Crtanje nije uspjelo",
+          "description": "{error}",
+          "data": {
+            "action": "Što sada?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Nijedan (samo fotografije)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Koristi ovu scenu",
+          "redraw": "Nacrtaj ponovno",
+          "change_location": "Promijeni lokaciju"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Pokušaj ponovno",
+          "edit_settings": "Uredi postavke"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Proizvodnja"
+        },
+        "consumption": {
+          "name": "Potrošnja"
+        },
+        "hydro": {
+          "name": "Hidroenergija"
+        },
+        "wind": {
+          "name": "Vjetroenergija"
+        },
+        "nuclear": {
+          "name": "Nuklearna energija"
+        },
+        "thermal": {
+          "name": "Termoenergija"
+        },
+        "other": {
+          "name": "Ostala proizvodnja"
+        },
+        "import": {
+          "name": "Uvoz"
+        },
+        "export": {
+          "name": "Izvoz"
+        },
+        "net_export": {
+          "name": "Neto izvoz"
+        },
+        "wind_share": {
+          "name": "Udio vjetra"
+        },
+        "fossil_free_share": {
+          "name": "Udio bez fosilnih goriva"
+        },
+        "solar": {
+          "name": "Solarna energija"
+        },
+        "fossil": {
+          "name": "Fosilna energija"
+        },
+        "exchange": {
+          "name": "Razmjena {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Generiraj scenu",
+        "description": "Ponovno iscrtava scenu (dan, sumrak, noć + značajke) i aktivira je.",
+        "fields": {
+          "latitude": {
+            "name": "Geografska širina",
+            "description": "Zadano je konfigurirana kuća."
+          },
+          "longitude": {
+            "name": "Geografska dužina",
+            "description": "Zadano je konfigurirana kuća."
+          },
+          "address": {
+            "name": "Adresa",
+            "description": "Geokodira se umjesto geografske širine i dužine."
+          },
+          "heading": {
+            "name": "Smjer",
+            "description": "Smjer Street View u stupnjevima."
+          },
+          "extra_prompt": {
+            "name": "Dodatni upit",
+            "description": "Dodatne upute."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Nema",
+  "grid_sources": {
+    "statnett": "Statnett, uživo",
+    "rte": "RTE, uživo",
+    "energy_charts": "Energy-Charts, kašnjenje 1-5 h"
+  },
+  "device": "Elektroenergetski sustav: {country}",
+  "card": {
+    "wind": "Vjetar",
+    "hydro": "Hidro",
+    "nuclear": "Nuklearna",
+    "other": "KGT, solar i ostalo",
+    "other_plain": "Ostalo",
+    "solar_nat": "Solarna",
+    "fossil": "Fosilna",
+    "thermal": "Termo",
+    "share": "proizvodnje",
+    "solar": "Solarni paneli",
+    "home": "Kuća",
+    "car": "Automobil",
+    "battery": "Baterija",
+    "buys": "Kupuje",
+    "sells": "Prodaje",
+    "charging": "Puni se",
+    "price": "Spot cijena",
+    "weather": "Vani",
+    "mix": "Trenutačni energetski miks",
+    "production": "proizvodnja",
+    "consumption": "potrošnja",
+    "export": "izvoz",
+    "import": "uvoz",
+    "net_export": "neto izvoz",
+    "fossil_free": " bez fosilnih goriva",
+    "wind_share": " vjetar",
+    "borders": "Prekogranične veze",
+    "system": "Elektroenergetski sustav: {country} sada",
+    "load_error": "Nije moguće učitati {url}: {error}. Pokrenite postavljanje Energy Scene ili postavite \"image:\"."
+  }
+}

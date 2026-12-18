@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Juba seadistatud. Stseeni uuesti joonistamiseks kasuta valikut Seadista uuesti.",
+        "reconfigure_successful": "Stseen on uuendatud."
+      },
+      "progress": {
+        "generate": "Joonistan su maja: laen satelliit- ja Street View pilte, värvin päevastseeni, valgustan selle uuesti hämarale ja öisele ajale ning leian katuse, auto, tuulikud, korstnad ja vee. See võtab 1-3 minutit."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Google'i võti vajab API-sid Maps Static, Street View Static ja Geocoding. Gemini saab kasutada sama võtit, kui Gemini API on sellele lubatud.",
+          "data": {
+            "google_api_key": "Google Maps API võti",
+            "image_provider": "Pildigeneraator",
+            "image_api_key": "Pildigeneraatori API võti (tühi = Google'i võti)",
+            "image_model": "Mudel (tühi = vaikimisi)"
+          }
+        },
+        "location": {
+          "title": "Sinu maja",
+          "description": "Aseta nõel oma maja peale. Aadress asendab nõela.",
+          "data": {
+            "location": "Maja asukoht",
+            "address": "Aadress (valikuline)",
+            "heading": "Street View suund kraadides (tühi = maja suunas)",
+            "extra_prompt": "Lisasoovid joonistusele",
+            "grid_country": "Näidatav elektrisüsteem (tootmine, tarbimine ja piiriülesed voogud)"
+          }
+        },
+        "entities": {
+          "title": "Mida majal näidata",
+          "description": "Kõik on valikulised. Need juhivad kaste ja animeeritud voogusid, kui kaardil pole oma paigutust.",
+          "data": {
+            "solar_power": "Päikeseenergia võimsus",
+            "grid_power": "Võrgu võimsus (+ import / - eksport)",
+            "battery_power": "Aku võimsus (+ laadimine / - tühjendamine)",
+            "battery_soc": "Aku laetus",
+            "ev_power": "Elektriauto laadimisvõimsus",
+            "house_power": "Maja tarbimine",
+            "spot_price": "Börsihind",
+            "outdoor_temperature": "Välistemperatuur (andur või ilm)",
+            "wind_speed": "Kohalik tuulekiirus (paneb tuulikud pöörlema)",
+            "regenerate": "Joonista uus stseen"
+          }
+        },
+        "preview": {
+          "title": "Sinu stseen",
+          "description": "**Päev**\n\n![day]({day})\n\n**Hämarik**\n\n![dusk]({dusk})\n\n**Öö**\n\n![night]({night})\n\nLeitud: {features}\n\nHoiatused: {warnings}",
+          "data": {
+            "action": "Mis nüüd?",
+            "extra_prompt": "Lisasoovid (kasutatakse uuesti joonistamisel)"
+          }
+        },
+        "failed": {
+          "title": "Joonistamine ebaõnnestus",
+          "description": "{error}",
+          "data": {
+            "action": "Mis nüüd?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Pole (ainult fotod)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Kasuta seda stseeni",
+          "redraw": "Joonista uuesti",
+          "change_location": "Muuda asukohta"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Proovi uuesti",
+          "edit_settings": "Muuda seadeid"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Tootmine"
+        },
+        "consumption": {
+          "name": "Tarbimine"
+        },
+        "hydro": {
+          "name": "Hüdroenergia"
+        },
+        "wind": {
+          "name": "Tuuleenergia"
+        },
+        "nuclear": {
+          "name": "Tuumaenergia"
+        },
+        "thermal": {
+          "name": "Soojusenergia"
+        },
+        "other": {
+          "name": "Muu tootmine"
+        },
+        "import": {
+          "name": "Import"
+        },
+        "export": {
+          "name": "Eksport"
+        },
+        "net_export": {
+          "name": "Netoeksport"
+        },
+        "wind_share": {
+          "name": "Tuuleenergia osakaal"
+        },
+        "fossil_free_share": {
+          "name": "Fossiilivaba osakaal"
+        },
+        "solar": {
+          "name": "Päikeseenergia"
+        },
+        "fossil": {
+          "name": "Fossiilenergia"
+        },
+        "exchange": {
+          "name": "Vahetus {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Genereeri stseen",
+        "description": "Joonista stseen uuesti (päev, hämarik, öö ja tunnused) ning aktiveeri see.",
+        "fields": {
+          "latitude": {
+            "name": "Laiuskraad",
+            "description": "Vaikimisi seadistatud maja."
+          },
+          "longitude": {
+            "name": "Pikkuskraad",
+            "description": "Vaikimisi seadistatud maja."
+          },
+          "address": {
+            "name": "Aadress",
+            "description": "Geokodeeritakse laiuskraadi ja pikkuskraadi asemel."
+          },
+          "heading": {
+            "name": "Suund",
+            "description": "Street View suund kraadides."
+          },
+          "extra_prompt": {
+            "name": "Lisajuhis",
+            "description": "Täiendavad juhised."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Pole",
+  "grid_sources": {
+    "statnett": "Statnett, reaalajas",
+    "rte": "RTE, reaalajas",
+    "energy_charts": "Energy-Charts, 1-5 h viivitus"
+  },
+  "device": "Elektrisüsteem: {country}",
+  "card": {
+    "wind": "Tuuleenergia",
+    "hydro": "Hüdroenergia",
+    "nuclear": "Tuumaenergia",
+    "other": "Koostootmine, päike ja muu",
+    "other_plain": "Muu",
+    "solar_nat": "Päikeseenergia",
+    "fossil": "Fossiilne",
+    "thermal": "Soojusenergia",
+    "share": "tootmisest",
+    "solar": "Päikesepaneelid",
+    "home": "Kodu",
+    "car": "Auto",
+    "battery": "Aku",
+    "buys": "Ostab",
+    "sells": "Müüb",
+    "charging": "Laeb",
+    "price": "Börsihind",
+    "weather": "Väljas",
+    "mix": "Energiamix praegu",
+    "production": "tootmine",
+    "consumption": "tarbimine",
+    "export": "eksport",
+    "import": "import",
+    "net_export": "netoeksport",
+    "fossil_free": " fossiilivaba",
+    "wind_share": " tuul",
+    "borders": "Piiriülesed ühendused",
+    "system": "Elektrisüsteem praegu: {country}",
+    "load_error": "{url} laadimine ebaõnnestus: {error}. Käivitage Energy Scene'i seadistus või määrake \"image:\"."
+  }
+}

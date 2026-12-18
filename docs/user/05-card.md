@@ -57,10 +57,19 @@ box.
 
 ## Language
 
-Labels follow your Home Assistant user language. Swedish users get "Solceller", "Bilen",
-"Sveriges elsystem just nu" (or "Elsystemet i Tyskland just nu") and so on. Country names on the
-chips follow the language too. All other languages get English. Numbers use your locale's
-decimal separator.
+Labels follow your Home Assistant user language. The setup steps, sensor names, card labels and
+country names are translated into Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian (Bokmål), Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish and Swedish. Swedish users get "Solceller", "Bilen", "Sveriges
+elsystem just nu" and so on; German users get "Stromsystem jetzt: Deutschland".
+
+Regional variants use their base language (`pt-BR` gets Portuguese, `nn` gets Norwegian
+Bokmål). Any other language gets English. Numbers and times use your locale's format.
+
+Country names come from the Unicode CLDR database, so they match what your device shows
+elsewhere. Sensor and device names are fixed when the integration is set up, in the server
+language (Settings → System → General). If you change that language, reload the integration to
+rename them. Entity IDs never change.
+
+Found a clumsy translation? Open an issue or a pull request against `i18n/<language>.json`.
 
 ## Several cards
 

@@ -81,5 +81,16 @@ check("combined border chip", /Tyskland & Belgien/.test(d) && fr.shadowRoot.quer
 check("Spain on the left edge", [...fr.shadowRoot.querySelectorAll(".node.border")].some((n) => /Spanien/.test(n.textContent) && n.style.left), d);
 check("fossil and solar in the mix", /Fossilt/.test(d) && /Solkraft/.test(d) && /Kärnkraft/.test(d), d);
 
+// the same scene for a German-speaking user, and a regional variant that falls back to its base language
+for (const [lang, title, chip] of [["de", /Stromsystem jetzt: Frankreich/, /Spanien/], ["pt-BR", /França/, /Espanha/]]) {
+  const x = document.createElement("energy-scene-card");
+  x.setConfig({ scene: "/test/scene.json", ambient: { weather_entity: null } });
+  document.body.appendChild(x);
+  x.hass = { locale: { language: lang }, states: frStates };
+  await sleep(600);
+  const t = text(x, ".node");
+  check(`labels in ${lang}`, title.test(t) && chip.test(t), t);
+}
+
 out.textContent = results.join("\n") + "\nDONE";
 </script></body></html>

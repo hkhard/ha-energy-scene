@@ -159,8 +159,10 @@ def test_country_tables_are_complete():
     assert every <= set(countries.NAMES)
     assert set(countries.NEIGHBOURS) == set(countries.PROVIDERS) - {"SK", "HU", "SI", "HR", "RO", "BG", "GR", "LU"}
     layout = (ROOT / "custom_components/energy_scene/frontend/layout.js").read_text()
+    names = importlib.import_module("energy_scene.names").NAMES
     for code in every:
-        assert f"{code}:" in layout.split("const COUNTRY")[1].split("};")[0], f"name for {code} missing in layout.js"
+        for lang, table in names.items():
+            assert table.get(code), f"{lang} name for {code} missing, run scripts/gen_i18n.py"
         if len(code) == 2:
             assert f"  {code}:" in layout.split("export const FLAGS")[1].split("};")[0], f"flag for {code} missing"
     for home, first in re.findall(r"(\w\w): \"(\w+)\"", layout.split("const LEFT")[1].split("};")[0]):
@@ -174,3 +176,25 @@ def test_summarise_fossil_free_lower_bound_without_fossil_split():
     assert s["fossil_free_share"] == 80.0 and s["wind_share"] == 10.0
     s = svk.summarise({"production": 100.0, "fossil": 25.0}, {})
     assert s["fossil_free_share"] == 75.0
+
+
+def test_every_translation_is_complete():
+    def keys(d, p=()):
+        return {k for key, v in d.items() for k in (keys(v, p + (key,)) if isinstance(v, dict) else {p + (key,)})}
+    base = json.loads((ROOT / "custom_components/energy_scene/strings.json").read_text())
+    files = sorted((ROOT / "custom_components/energy_scene/translations").glob("*.json"))
+    assert len(files) >= 2
+    for f in files:
+        assert keys(json.loads(f.read_text())) == keys(base), f.name
+    js = (ROOT / "custom_components/energy_scene/frontend/i18n.js").read_text()
+    for f in files:
+        lang = f.stem if f.stem != "pt-BR" else "pt"
+        assert f'"{lang}": {{' in js, f"card labels for {lang} missing"
+
+
+def test_language_fallbacks():
+    assert countries.pick_language("pt-BR", {"en": 1, "pt": 1}) == "pt"
+    assert countries.pick_language("nn", {"en": 1, "nb": 1}) == "nb"
+    assert countries.pick_language("zh-Hans", {"en": 1}) == "en"
+    assert countries.system_name("SE", "sv") == "Sveriges elsystem"
+    assert countries.name("DE", "sv") == "Tyskland"

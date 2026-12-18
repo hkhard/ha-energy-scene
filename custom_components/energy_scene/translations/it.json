@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Già configurato. Usa Riconfigura per ridisegnare la scena.",
+      "reconfigure_successful": "Scena aggiornata."
+    },
+    "progress": {
+      "generate": "Disegno della casa: recupero delle foto satellitari e di Street View, pittura della scena diurna, ricalcolo dell'illuminazione per il crepuscolo e la notte, e individuazione del tetto, dell'auto, delle turbine, dei camini e dell'acqua. Richiede da 1 a 3 minuti."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "La chiave Google necessita delle API Maps Static, Street View Static e Geocoding. Gemini può usare la stessa chiave se la relativa API è abilitata.",
+        "data": {
+          "google_api_key": "Chiave API di Google Maps",
+          "image_provider": "Generatore di immagini",
+          "image_api_key": "Chiave API del generatore di immagini (vuoto = chiave Google)",
+          "image_model": "Modello (vuoto = predefinito)"
+        }
+      },
+      "location": {
+        "title": "La tua casa",
+        "description": "Posiziona il segnaposto sulla tua casa. Un indirizzo sostituisce il segnaposto.",
+        "data": {
+          "location": "Posizione della casa",
+          "address": "Indirizzo (facoltativo)",
+          "heading": "Direzione di Street View in gradi (vuoto = verso la casa)",
+          "extra_prompt": "Richieste aggiuntive per il disegno",
+          "grid_country": "Sistema elettrico da mostrare (produzione, consumo e flussi transfrontalieri)"
+        }
+      },
+      "entities": {
+        "title": "Cosa mostrare sulla casa",
+        "description": "Tutti i campi sono facoltativi. Alimentano i riquadri e i flussi animati quando la scheda non ha un layout manuale.",
+        "data": {
+          "solar_power": "Potenza solare",
+          "grid_power": "Potenza di rete (+ importazione / - esportazione)",
+          "battery_power": "Potenza della batteria (+ carica / - scarica)",
+          "battery_soc": "Livello della batteria",
+          "ev_power": "Potenza di ricarica dell'auto elettrica",
+          "house_power": "Consumo della casa",
+          "spot_price": "Prezzo spot",
+          "outdoor_temperature": "Temperatura esterna (sensore o meteo)",
+          "wind_speed": "Velocità del vento locale (fa girare le turbine)",
+          "regenerate": "Disegna una nuova scena"
+        }
+      },
+      "preview": {
+        "title": "La tua scena",
+        "description": "**Giorno**\n\n![giorno]({day})\n\n**Crepuscolo**\n\n![crepuscolo]({dusk})\n\n**Notte**\n\n![notte]({night})\n\nTrovati: {features}\n\nAvvisi: {warnings}",
+        "data": {
+          "action": "Cosa vuoi fare?",
+          "extra_prompt": "Richieste aggiuntive (usate quando si ridisegna)"
+        }
+      },
+      "failed": {
+        "title": "Disegno non riuscito",
+        "description": "{error}",
+        "data": {
+          "action": "Cosa vuoi fare?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Nessuno (solo foto)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Usa questa scena",
+        "redraw": "Ridisegna",
+        "change_location": "Cambia posizione"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Riprova",
+        "edit_settings": "Modifica impostazioni"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Nessuno",
+        "at": "Austria (Energy-Charts, ritardo di 1-5 h)",
+        "be": "Belgio (Energy-Charts, ritardo di 1-5 h)",
+        "bg": "Bulgaria (Energy-Charts, ritardo di 1-5 h)",
+        "hr": "Croazia (Energy-Charts, ritardo di 1-5 h)",
+        "cz": "Cechia (Energy-Charts, ritardo di 1-5 h)",
+        "dk": "Danimarca (Statnett, in tempo reale)",
+        "ee": "Estonia (Statnett, in tempo reale)",
+        "fi": "Finlandia (Statnett, in tempo reale)",
+        "fr": "Francia (RTE, in tempo reale)",
+        "de": "Germania (Energy-Charts, ritardo di 1-5 h)",
+        "gb": "Regno Unito (Energy-Charts, ritardo di 1-5 h)",
+        "gr": "Grecia (Energy-Charts, ritardo di 1-5 h)",
+        "hu": "Ungheria (Energy-Charts, ritardo di 1-5 h)",
+        "ie": "Irlanda (Energy-Charts, ritardo di 1-5 h)",
+        "it": "Italia (Energy-Charts, ritardo di 1-5 h)",
+        "lv": "Lettonia (Statnett, in tempo reale)",
+        "lt": "Lituania (Statnett, in tempo reale)",
+        "lu": "Lussemburgo (Energy-Charts, ritardo di 1-5 h)",
+        "nl": "Paesi Bassi (Energy-Charts, ritardo di 1-5 h)",
+        "no": "Norvegia (Statnett, in tempo reale)",
+        "pl": "Polonia (Energy-Charts, ritardo di 1-5 h)",
+        "pt": "Portogallo (Energy-Charts, ritardo di 1-5 h)",
+        "ro": "Romania (Energy-Charts, ritardo di 1-5 h)",
+        "sk": "Slovacchia (Energy-Charts, ritardo di 1-5 h)",
+        "si": "Slovenia (Energy-Charts, ritardo di 1-5 h)",
+        "es": "Spagna (Energy-Charts, ritardo di 1-5 h)",
+        "se": "Svezia (Statnett, in tempo reale)",
+        "ch": "Svizzera (Energy-Charts, ritardo di 1-5 h)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Produzione"
+      },
+      "consumption": {
+        "name": "Consumo"
+      },
+      "hydro": {
+        "name": "Energia idroelettrica"
+      },
+      "wind": {
+        "name": "Energia eolica"
+      },
+      "nuclear": {
+        "name": "Energia nucleare"
+      },
+      "thermal": {
+        "name": "Energia termica"
+      },
+      "other": {
+        "name": "Altra produzione"
+      },
+      "import": {
+        "name": "Importazione"
+      },
+      "export": {
+        "name": "Esportazione"
+      },
+      "net_export": {
+        "name": "Esportazione netta"
+      },
+      "wind_share": {
+        "name": "Quota eolica"
+      },
+      "fossil_free_share": {
+        "name": "Quota senza fonti fossili"
+      },
+      "solar": {
+        "name": "Energia solare"
+      },
+      "fossil": {
+        "name": "Energia fossile"
+      },
+      "exchange": {
+        "name": "Scambi {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Genera scena",
+      "description": "Ridisegna la scena (giorno, crepuscolo, notte + elementi) e attivala.",
+      "fields": {
+        "latitude": {
+          "name": "Latitudine",
+          "description": "Predefinita: la casa configurata."
+        },
+        "longitude": {
+          "name": "Longitudine",
+          "description": "Predefinita: la casa configurata."
+        },
+        "address": {
+          "name": "Indirizzo",
+          "description": "Geocodificato al posto di latitudine e longitudine."
+        },
+        "heading": {
+          "name": "Direzione",
+          "description": "Direzione di Street View in gradi."
+        },
+        "extra_prompt": {
+          "name": "Richiesta aggiuntiva",
+          "description": "Istruzioni aggiuntive."
+        }
+      }
+    }
+  }
+}

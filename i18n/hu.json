@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Már be van állítva. A jelenet újrarajzolásához használja az Újrakonfigurálást.",
+        "reconfigure_successful": "A jelenet frissítve."
+      },
+      "progress": {
+        "generate": "Háza rajzolása: műholdas és Street View képek letöltése, a nappali jelenet megfestése, újravilágítása alkonyatra és éjszakára, valamint a tető, az autó, a szélturbinák, a kémények és a víz felkeresése. Ez 1-3 percig tart."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "A Google-kulcshoz a Maps Static, a Street View Static és a Geocoding API szükséges. A Gemini ugyanezt a kulcsot használhatja, ha a Gemini API engedélyezve van hozzá.",
+          "data": {
+            "google_api_key": "Google Maps API-kulcs",
+            "image_provider": "Képgenerátor",
+            "image_api_key": "Képgenerátor API-kulcsa (üres = Google-kulcs)",
+            "image_model": "Modell (üres = alapértelmezett)"
+          }
+        },
+        "location": {
+          "title": "Az Ön háza",
+          "description": "Helyezze a jelölőt a házára. A cím felülírja a jelölőt.",
+          "data": {
+            "location": "A ház helye",
+            "address": "Cím (opcionális)",
+            "heading": "Street View iránya fokban (üres = a ház felé)",
+            "extra_prompt": "További kívánságok a rajzhoz",
+            "grid_country": "Megjelenítendő villamosenergia-rendszer (termelés, fogyasztás és határon átnyúló áramlások)"
+          }
+        },
+        "entities": {
+          "title": "Mit jelenítsen meg a házon",
+          "description": "Mindegyik opcionális. Ezek vezérlik a dobozokat és az animált áramlásokat, ha a kártyának nincs kézi elrendezése.",
+          "data": {
+            "solar_power": "Napelemes teljesítmény",
+            "grid_power": "Hálózati teljesítmény (+ vétel / - betáplálás)",
+            "battery_power": "Akkumulátor teljesítménye (+ töltés / - kisütés)",
+            "battery_soc": "Akkumulátor töltöttsége",
+            "ev_power": "Elektromos autó töltési teljesítménye",
+            "house_power": "Házi fogyasztás",
+            "spot_price": "Spot ár",
+            "outdoor_temperature": "Külső hőmérséklet (érzékelő vagy időjárás)",
+            "wind_speed": "Helyi szélsebesség (forgatja a turbinákat)",
+            "regenerate": "Új jelenet rajzolása"
+          }
+        },
+        "preview": {
+          "title": "Az Ön jelenete",
+          "description": "**Nappal**\n\n![nappal]({day})\n\n**Alkonyat**\n\n![alkonyat]({dusk})\n\n**Éjszaka**\n\n![éjszaka]({night})\n\nTalált elemek: {features}\n\nFigyelmeztetések: {warnings}",
+          "data": {
+            "action": "Mi legyen most?",
+            "extra_prompt": "További kívánságok (újrarajzoláskor használjuk)"
+          }
+        },
+        "failed": {
+          "title": "A rajzolás sikertelen",
+          "description": "{error}",
+          "data": {
+            "action": "Mi legyen most?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Nincs (csak fotók)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Ezt a jelenetet használom",
+          "redraw": "Újrarajzolás",
+          "change_location": "Hely módosítása"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Újrapróbálkozás",
+          "edit_settings": "Beállítások szerkesztése"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Termelés"
+        },
+        "consumption": {
+          "name": "Fogyasztás"
+        },
+        "hydro": {
+          "name": "Vízerőmű"
+        },
+        "wind": {
+          "name": "Szélerőmű"
+        },
+        "nuclear": {
+          "name": "Atomerőmű"
+        },
+        "thermal": {
+          "name": "Hőerőmű"
+        },
+        "other": {
+          "name": "Egyéb termelés"
+        },
+        "import": {
+          "name": "Import"
+        },
+        "export": {
+          "name": "Export"
+        },
+        "net_export": {
+          "name": "Nettó export"
+        },
+        "wind_share": {
+          "name": "Szélenergia aránya"
+        },
+        "fossil_free_share": {
+          "name": "Fosszilismentes arány"
+        },
+        "solar": {
+          "name": "Napenergia"
+        },
+        "fossil": {
+          "name": "Fosszilis energia"
+        },
+        "exchange": {
+          "name": "Csere {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Jelenet generálása",
+        "description": "Újrarajzolja a jelenetet (nappal, alkonyat, éjszaka és részletek), és aktiválja.",
+        "fields": {
+          "latitude": {
+            "name": "Szélesség",
+            "description": "Alapértelmezés a beállított ház."
+          },
+          "longitude": {
+            "name": "Hosszúság",
+            "description": "Alapértelmezés a beállított ház."
+          },
+          "address": {
+            "name": "Cím",
+            "description": "Szélesség/hosszúság helyett geokódolva."
+          },
+          "heading": {
+            "name": "Irány",
+            "description": "Street View iránya fokban."
+          },
+          "extra_prompt": {
+            "name": "További utasítás",
+            "description": "Kiegészítő utasítások."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Nincs",
+  "grid_sources": {
+    "statnett": "Statnett, valós idejű",
+    "rte": "RTE, valós idejű",
+    "energy_charts": "Energy-Charts, 1-5 óra késés"
+  },
+  "device": "Villamosenergia-rendszer: {country}",
+  "card": {
+    "wind": "Szél",
+    "hydro": "Vízerő",
+    "nuclear": "Atomerő",
+    "other": "Kogeneráció, nap és egyéb",
+    "other_plain": "Egyéb",
+    "solar_nat": "Napenergia",
+    "fossil": "Fosszilis",
+    "thermal": "Hőerő",
+    "share": "a termelésből",
+    "solar": "Napelem",
+    "home": "Otthon",
+    "car": "Autó",
+    "battery": "Akkumulátor",
+    "buys": "Vásárol",
+    "sells": "Ad el",
+    "charging": "Töltés",
+    "price": "Spot ár",
+    "weather": "Kint",
+    "mix": "Jelenlegi energiamix",
+    "production": "termelés",
+    "consumption": "fogyasztás",
+    "export": "export",
+    "import": "import",
+    "net_export": "nettó export",
+    "fossil_free": " fosszilismentes",
+    "wind_share": " szél",
+    "borders": "Határkeresztező vezetékek",
+    "system": "Villamosenergia-rendszer most: {country}",
+    "load_error": "Nem sikerült betölteni: {url}: {error}. Futtasd az Energy Scene beállítását, vagy add meg az \"image:\" értéket."
+  }
+}

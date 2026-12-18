@@ -3,10 +3,11 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.4.0";
-import { autoLayout, resolveRef, flagSvg, COLORS, WIND_MAX } from "./layout.js?v=0.4.0";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.5.0";
+import { autoLayout, resolveRef, flagSvg, pickLang, COLORS, WIND_MAX } from "./layout.js?v=0.5.0";
+import { LABELS } from "./i18n.js?v=0.5.0";
 
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
@@ -71,7 +72,7 @@ class EnergySceneCard extends HTMLElement {
       this._manifest = m;
     } catch (err) {
       if (quiet && this._manifest && !this._manifest.error) return;  // keep showing the last good scene
-      this._manifest = { error: `Could not load ${url}: ${err.message}. Run the Energy Scene setup or set "image:".` };
+      this._manifest = { error: { url, message: err.message } };
     }
     this._built = false;
     if (this._hass) { this._build(); this._update(); }
@@ -198,7 +199,10 @@ class EnergySceneCard extends HTMLElement {
     const c = this._config;
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
     if (this._manifest.error) {
-      root.innerHTML = `<style>${STYLE}</style><ha-card><div class="err">${esc(this._manifest.error)}</div></ha-card>`;
+      const { url, message } = this._manifest.error;
+      const L = LABELS[pickLang(this._hass?.locale?.language || this._hass?.language)] || LABELS.en;
+      const msg = (L.load_error || LABELS.en.load_error).replace("{url}", url).replace("{error}", message);
+      root.innerHTML = `<style>${STYLE}</style><ha-card><div class="err">${esc(msg)}</div></ha-card>`;
       return;
     }
     const comp = this._compose();

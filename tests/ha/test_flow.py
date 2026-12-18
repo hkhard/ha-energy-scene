@@ -181,3 +181,13 @@ async def test_germany_from_energy_charts_has_no_nuclear_sensor(hass):
 async def test_no_grid_country_means_no_sensors(hass):
     entry, manifest = await _setup(hass, {"grid_country": "none"})
     assert manifest["grid"] == {} and manifest["grid_country"] is None
+
+
+async def test_names_follow_the_home_assistant_language(hass):
+    hass.config.language = "de"
+    entry, manifest = await _setup(hass, {"grid_country": "de"})
+    from homeassistant.helpers import device_registry as dr
+    dev = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}_de")})
+    assert dev.name == "Stromsystem: Deutschland"
+    st = hass.states.get(manifest["grid"]["exchange_fr"])
+    assert "Frankreich" in st.attributes["friendly_name"]

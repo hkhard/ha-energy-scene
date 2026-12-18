@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Deja configurat. Folosiți Reconfigurare pentru a redesena scena.",
+      "reconfigure_successful": "Scena a fost actualizată."
+    },
+    "progress": {
+      "generate": "Se desenează casa dumneavoastră: se preiau fotografii din satelit și Street View, se pictează scena de zi, se reiluminează pentru amurg și noapte și se localizează acoperișul, mașina, turbinele, coșurile și apa. Durează 1-3 minute."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Cheia Google are nevoie de API-urile Maps Static, Street View Static și Geocoding. Gemini poate folosi aceeași cheie dacă API-ul Gemini este activat pentru ea.",
+        "data": {
+          "google_api_key": "Cheie API Google Maps",
+          "image_provider": "Generator de imagini",
+          "image_api_key": "Cheie API pentru generatorul de imagini (goală = cheia Google)",
+          "image_model": "Model (gol = implicit)"
+        }
+      },
+      "location": {
+        "title": "Casa dumneavoastră",
+        "description": "Plasați marcajul pe casa dumneavoastră. O adresă înlocuiește marcajul.",
+        "data": {
+          "location": "Locația casei",
+          "address": "Adresă (opțional)",
+          "heading": "Direcția Street View în grade (goală = spre casă)",
+          "extra_prompt": "Cerințe suplimentare pentru desen",
+          "grid_country": "Sistem energetic de afișat (producție, consum și fluxuri transfrontaliere)"
+        }
+      },
+      "entities": {
+        "title": "Ce să fie afișat pe casă",
+        "description": "Toate sunt opționale. Acestea controlează casetele și fluxurile animate atunci când cardul nu are un aspect manual.",
+        "data": {
+          "solar_power": "Putere solară",
+          "grid_power": "Putere din rețea (+ import / - export)",
+          "battery_power": "Putere baterie (+ încărcare / - descărcare)",
+          "battery_soc": "Nivel baterie",
+          "ev_power": "Putere de încărcare a mașinii electrice",
+          "house_power": "Consumul casei",
+          "spot_price": "Preț spot",
+          "outdoor_temperature": "Temperatura exterioară (senzor sau meteo)",
+          "wind_speed": "Viteza vântului local (învârte turbinele)",
+          "regenerate": "Desenează o scenă nouă"
+        }
+      },
+      "preview": {
+        "title": "Scena dumneavoastră",
+        "description": "**Zi**\n\n![zi]({day})\n\n**Amurg**\n\n![amurg]({dusk})\n\n**Noapte**\n\n![noapte]({night})\n\nGăsit: {features}\n\nAvertismente: {warnings}",
+        "data": {
+          "action": "Ce doriți să faceți?",
+          "extra_prompt": "Cerințe suplimentare (folosite la redesenare)"
+        }
+      },
+      "failed": {
+        "title": "Desenarea a eșuat",
+        "description": "{error}",
+        "data": {
+          "action": "Ce doriți să faceți?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Niciunul (doar fotografii)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Folosește această scenă",
+        "redraw": "Desenează din nou",
+        "change_location": "Schimbă locația"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Încearcă din nou",
+        "edit_settings": "Modifică setările"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Niciunul",
+        "at": "Austria (Energy-Charts, întârziere de 1-5 h)",
+        "be": "Belgia (Energy-Charts, întârziere de 1-5 h)",
+        "bg": "Bulgaria (Energy-Charts, întârziere de 1-5 h)",
+        "hr": "Croația (Energy-Charts, întârziere de 1-5 h)",
+        "cz": "Cehia (Energy-Charts, întârziere de 1-5 h)",
+        "dk": "Danemarca (Statnett, în timp real)",
+        "ee": "Estonia (Statnett, în timp real)",
+        "fi": "Finlanda (Statnett, în timp real)",
+        "fr": "Franța (RTE, în timp real)",
+        "de": "Germania (Energy-Charts, întârziere de 1-5 h)",
+        "gb": "Regatul Unit (Energy-Charts, întârziere de 1-5 h)",
+        "gr": "Grecia (Energy-Charts, întârziere de 1-5 h)",
+        "hu": "Ungaria (Energy-Charts, întârziere de 1-5 h)",
+        "ie": "Irlanda (Energy-Charts, întârziere de 1-5 h)",
+        "it": "Italia (Energy-Charts, întârziere de 1-5 h)",
+        "lv": "Letonia (Statnett, în timp real)",
+        "lt": "Lituania (Statnett, în timp real)",
+        "lu": "Luxemburg (Energy-Charts, întârziere de 1-5 h)",
+        "nl": "Țările de Jos (Energy-Charts, întârziere de 1-5 h)",
+        "no": "Norvegia (Statnett, în timp real)",
+        "pl": "Polonia (Energy-Charts, întârziere de 1-5 h)",
+        "pt": "Portugalia (Energy-Charts, întârziere de 1-5 h)",
+        "ro": "România (Energy-Charts, întârziere de 1-5 h)",
+        "sk": "Slovacia (Energy-Charts, întârziere de 1-5 h)",
+        "si": "Slovenia (Energy-Charts, întârziere de 1-5 h)",
+        "es": "Spania (Energy-Charts, întârziere de 1-5 h)",
+        "se": "Suedia (Statnett, în timp real)",
+        "ch": "Elveția (Energy-Charts, întârziere de 1-5 h)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Producție"
+      },
+      "consumption": {
+        "name": "Consum"
+      },
+      "hydro": {
+        "name": "Energie hidro"
+      },
+      "wind": {
+        "name": "Energie eoliană"
+      },
+      "nuclear": {
+        "name": "Energie nucleară"
+      },
+      "thermal": {
+        "name": "Energie termică"
+      },
+      "other": {
+        "name": "Altă producție"
+      },
+      "import": {
+        "name": "Import"
+      },
+      "export": {
+        "name": "Export"
+      },
+      "net_export": {
+        "name": "Export net"
+      },
+      "wind_share": {
+        "name": "Pondere eoliană"
+      },
+      "fossil_free_share": {
+        "name": "Pondere fără combustibili fosili"
+      },
+      "solar": {
+        "name": "Energie solară"
+      },
+      "fossil": {
+        "name": "Energie fosilă"
+      },
+      "exchange": {
+        "name": "Schimb {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Generează scena",
+      "description": "Redesenează scena (zi, amurg, noapte + elemente) și o activează.",
+      "fields": {
+        "latitude": {
+          "name": "Latitudine",
+          "description": "Implicit este casa configurată."
+        },
+        "longitude": {
+          "name": "Longitudine",
+          "description": "Implicit este casa configurată."
+        },
+        "address": {
+          "name": "Adresă",
+          "description": "Se geocodează în locul latitudinii și longitudinii."
+        },
+        "heading": {
+          "name": "Direcție",
+          "description": "Direcția Street View în grade."
+        },
+        "extra_prompt": {
+          "name": "Cerințe suplimentare",
+          "description": "Instrucțiuni adiționale."
+        }
+      }
+    }
+  }
+}

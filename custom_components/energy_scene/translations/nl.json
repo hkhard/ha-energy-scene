@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Al geconfigureerd. Gebruik Opnieuw configureren om de scène opnieuw te tekenen.",
+      "reconfigure_successful": "Scène bijgewerkt."
+    },
+    "progress": {
+      "generate": "Je huis wordt getekend: satelliet- en Street View-foto's worden opgehaald, de dagscène wordt geschilderd, opnieuw verlicht voor schemering en nacht, en dak, auto, windturbines, schoorstenen en water worden gezocht. Dit duurt 1-3 minuten."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "De Google-sleutel heeft de API's Maps Static, Street View Static en Geocoding nodig. Gemini kan dezelfde sleutel gebruiken als de Gemini API ervoor is ingeschakeld.",
+        "data": {
+          "google_api_key": "Google Maps API-sleutel",
+          "image_provider": "Afbeeldingsgenerator",
+          "image_api_key": "API-sleutel afbeeldingsgenerator (leeg = Google-sleutel)",
+          "image_model": "Model (leeg = standaard)"
+        }
+      },
+      "location": {
+        "title": "Je huis",
+        "description": "Zet de speld op je huis. Een adres vervangt de speld.",
+        "data": {
+          "location": "Locatie van het huis",
+          "address": "Adres (optioneel)",
+          "heading": "Richting Street View in graden (leeg = naar het huis)",
+          "extra_prompt": "Extra wensen voor de tekening",
+          "grid_country": "Te tonen elektriciteitssysteem (productie, verbruik en grensoverschrijdende stromen)"
+        }
+      },
+      "entities": {
+        "title": "Wat er op het huis getoond moet worden",
+        "description": "Alles is optioneel. Deze bepalen de vakjes en de geanimeerde stromen wanneer de kaart geen eigen indeling heeft.",
+        "data": {
+          "solar_power": "Zonne-energie",
+          "grid_power": "Netvermogen (+ import / - export)",
+          "battery_power": "Batterijvermogen (+ laden / - ontladen)",
+          "battery_soc": "Batterijniveau",
+          "ev_power": "Laadvermogen elektrische auto",
+          "house_power": "Verbruik van het huis",
+          "spot_price": "Spotprijs",
+          "outdoor_temperature": "Buitentemperatuur (sensor of weer)",
+          "wind_speed": "Lokale windsnelheid (laat de turbines draaien)",
+          "regenerate": "Een nieuwe scène tekenen"
+        }
+      },
+      "preview": {
+        "title": "Je scène",
+        "description": "**Dag**\n\n![dag]({day})\n\n**Schemering**\n\n![schemering]({dusk})\n\n**Nacht**\n\n![nacht]({night})\n\nGevonden: {features}\n\nWaarschuwingen: {warnings}",
+        "data": {
+          "action": "Wat nu?",
+          "extra_prompt": "Extra wensen (gebruikt bij opnieuw tekenen)"
+        }
+      },
+      "failed": {
+        "title": "Tekenen mislukt",
+        "description": "{error}",
+        "data": {
+          "action": "Wat nu?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Geen (alleen foto's)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Deze scène gebruiken",
+        "redraw": "Opnieuw tekenen",
+        "change_location": "Locatie wijzigen"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Opnieuw proberen",
+        "edit_settings": "Instellingen bewerken"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Geen",
+        "at": "Oostenrijk (Energy-Charts, 1-5 u vertraging)",
+        "be": "België (Energy-Charts, 1-5 u vertraging)",
+        "bg": "Bulgarije (Energy-Charts, 1-5 u vertraging)",
+        "hr": "Kroatië (Energy-Charts, 1-5 u vertraging)",
+        "cz": "Tsjechië (Energy-Charts, 1-5 u vertraging)",
+        "dk": "Denemarken (Statnett, live)",
+        "ee": "Estland (Statnett, live)",
+        "fi": "Finland (Statnett, live)",
+        "fr": "Frankrijk (RTE, live)",
+        "de": "Duitsland (Energy-Charts, 1-5 u vertraging)",
+        "gb": "Verenigd Koninkrijk (Energy-Charts, 1-5 u vertraging)",
+        "gr": "Griekenland (Energy-Charts, 1-5 u vertraging)",
+        "hu": "Hongarije (Energy-Charts, 1-5 u vertraging)",
+        "ie": "Ierland (Energy-Charts, 1-5 u vertraging)",
+        "it": "Italië (Energy-Charts, 1-5 u vertraging)",
+        "lv": "Letland (Statnett, live)",
+        "lt": "Litouwen (Statnett, live)",
+        "lu": "Luxemburg (Energy-Charts, 1-5 u vertraging)",
+        "nl": "Nederland (Energy-Charts, 1-5 u vertraging)",
+        "no": "Noorwegen (Statnett, live)",
+        "pl": "Polen (Energy-Charts, 1-5 u vertraging)",
+        "pt": "Portugal (Energy-Charts, 1-5 u vertraging)",
+        "ro": "Roemenië (Energy-Charts, 1-5 u vertraging)",
+        "sk": "Slowakije (Energy-Charts, 1-5 u vertraging)",
+        "si": "Slovenië (Energy-Charts, 1-5 u vertraging)",
+        "es": "Spanje (Energy-Charts, 1-5 u vertraging)",
+        "se": "Zweden (Statnett, live)",
+        "ch": "Zwitserland (Energy-Charts, 1-5 u vertraging)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Productie"
+      },
+      "consumption": {
+        "name": "Verbruik"
+      },
+      "hydro": {
+        "name": "Waterkracht"
+      },
+      "wind": {
+        "name": "Windkracht"
+      },
+      "nuclear": {
+        "name": "Kernenergie"
+      },
+      "thermal": {
+        "name": "Thermische energie"
+      },
+      "other": {
+        "name": "Overige productie"
+      },
+      "import": {
+        "name": "Import"
+      },
+      "export": {
+        "name": "Export"
+      },
+      "net_export": {
+        "name": "Netto-export"
+      },
+      "wind_share": {
+        "name": "Aandeel wind"
+      },
+      "fossil_free_share": {
+        "name": "Aandeel fossielvrij"
+      },
+      "solar": {
+        "name": "Zonne-energie"
+      },
+      "fossil": {
+        "name": "Fossiele energie"
+      },
+      "exchange": {
+        "name": "Uitwisseling {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Scène genereren",
+      "description": "Teken de scène opnieuw (dag, schemering, nacht + kenmerken) en activeer deze.",
+      "fields": {
+        "latitude": {
+          "name": "Breedtegraad",
+          "description": "Standaard is het geconfigureerde huis."
+        },
+        "longitude": {
+          "name": "Lengtegraad",
+          "description": "Standaard is het geconfigureerde huis."
+        },
+        "address": {
+          "name": "Adres",
+          "description": "Wordt gegeocodeerd in plaats van lat/lon."
+        },
+        "heading": {
+          "name": "Richting",
+          "description": "Street View-richting in graden."
+        },
+        "extra_prompt": {
+          "name": "Extra prompt",
+          "description": "Aanvullende instructies."
+        }
+      }
+    }
+  }
+}

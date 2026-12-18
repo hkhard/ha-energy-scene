@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Już skonfigurowano. Użyj opcji Rekonfiguruj, aby ponownie narysować scenę.",
+      "reconfigure_successful": "Scena została zaktualizowana."
+    },
+    "progress": {
+      "generate": "Rysowanie Twojego domu: pobieranie zdjęć satelitarnych i Street View, malowanie sceny dziennej, ponowne oświetlenie na zmierzch i noc oraz lokalizowanie dachu, samochodu, turbin, kominów i wody. To potrwa 1-3 minuty."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Klucz Google wymaga interfejsów Maps Static, Street View Static i Geocoding. Gemini może używać tego samego klucza, jeśli interfejs Gemini API jest dla niego włączony.",
+        "data": {
+          "google_api_key": "Klucz API Google Maps",
+          "image_provider": "Generator obrazów",
+          "image_api_key": "Klucz API generatora obrazów (puste = klucz Google)",
+          "image_model": "Model (puste = domyślny)"
+        }
+      },
+      "location": {
+        "title": "Twój dom",
+        "description": "Umieść pinezkę na swoim domu. Adres zastępuje pinezkę.",
+        "data": {
+          "location": "Lokalizacja domu",
+          "address": "Adres (opcjonalnie)",
+          "heading": "Kierunek Street View w stopniach (puste = w stronę domu)",
+          "extra_prompt": "Dodatkowe życzenia dotyczące rysunku",
+          "grid_country": "System elektroenergetyczny do pokazania (produkcja, zużycie i przepływy transgraniczne)"
+        }
+      },
+      "entities": {
+        "title": "Co ma być pokazane na domu",
+        "description": "Wszystko opcjonalne. Te pola sterują polami i animowanymi przepływami, gdy karta nie ma ręcznego układu.",
+        "data": {
+          "solar_power": "Moc słoneczna",
+          "grid_power": "Moc z sieci (+ import / - eksport)",
+          "battery_power": "Moc baterii (+ ładowanie / - rozładowanie)",
+          "battery_soc": "Poziom baterii",
+          "ev_power": "Moc ładowania samochodu elektrycznego",
+          "house_power": "Zużycie domu",
+          "spot_price": "Cena spot",
+          "outdoor_temperature": "Temperatura na zewnątrz (czujnik lub pogoda)",
+          "wind_speed": "Lokalna prędkość wiatru (obraca turbiny)",
+          "regenerate": "Narysuj nową scenę"
+        }
+      },
+      "preview": {
+        "title": "Twoja scena",
+        "description": "**Dzień**\n\n![dzień]({day})\n\n**Zmierzch**\n\n![zmierzch]({dusk})\n\n**Noc**\n\n![noc]({night})\n\nZnaleziono: {features}\n\nOstrzeżenia: {warnings}",
+        "data": {
+          "action": "Co dalej?",
+          "extra_prompt": "Dodatkowe życzenia (używane przy ponownym rysowaniu)"
+        }
+      },
+      "failed": {
+        "title": "Rysowanie nie powiodło się",
+        "description": "{error}",
+        "data": {
+          "action": "Co dalej?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Brak (tylko zdjęcia)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Użyj tej sceny",
+        "redraw": "Narysuj ponownie",
+        "change_location": "Zmień lokalizację"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Spróbuj ponownie",
+        "edit_settings": "Edytuj ustawienia"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Brak",
+        "at": "Austria (Energy-Charts, opóźnienie 1-5 h)",
+        "be": "Belgia (Energy-Charts, opóźnienie 1-5 h)",
+        "bg": "Bułgaria (Energy-Charts, opóźnienie 1-5 h)",
+        "hr": "Chorwacja (Energy-Charts, opóźnienie 1-5 h)",
+        "cz": "Czechy (Energy-Charts, opóźnienie 1-5 h)",
+        "dk": "Dania (Statnett, na żywo)",
+        "ee": "Estonia (Statnett, na żywo)",
+        "fi": "Finlandia (Statnett, na żywo)",
+        "fr": "Francja (RTE, na żywo)",
+        "de": "Niemcy (Energy-Charts, opóźnienie 1-5 h)",
+        "gb": "Wielka Brytania (Energy-Charts, opóźnienie 1-5 h)",
+        "gr": "Grecja (Energy-Charts, opóźnienie 1-5 h)",
+        "hu": "Węgry (Energy-Charts, opóźnienie 1-5 h)",
+        "ie": "Irlandia (Energy-Charts, opóźnienie 1-5 h)",
+        "it": "Włochy (Energy-Charts, opóźnienie 1-5 h)",
+        "lv": "Łotwa (Statnett, na żywo)",
+        "lt": "Litwa (Statnett, na żywo)",
+        "lu": "Luksemburg (Energy-Charts, opóźnienie 1-5 h)",
+        "nl": "Holandia (Energy-Charts, opóźnienie 1-5 h)",
+        "no": "Norwegia (Statnett, na żywo)",
+        "pl": "Polska (Energy-Charts, opóźnienie 1-5 h)",
+        "pt": "Portugalia (Energy-Charts, opóźnienie 1-5 h)",
+        "ro": "Rumunia (Energy-Charts, opóźnienie 1-5 h)",
+        "sk": "Słowacja (Energy-Charts, opóźnienie 1-5 h)",
+        "si": "Słowenia (Energy-Charts, opóźnienie 1-5 h)",
+        "es": "Hiszpania (Energy-Charts, opóźnienie 1-5 h)",
+        "se": "Szwecja (Statnett, na żywo)",
+        "ch": "Szwajcaria (Energy-Charts, opóźnienie 1-5 h)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Produkcja"
+      },
+      "consumption": {
+        "name": "Zużycie"
+      },
+      "hydro": {
+        "name": "Energia wodna"
+      },
+      "wind": {
+        "name": "Energia wiatrowa"
+      },
+      "nuclear": {
+        "name": "Energia jądrowa"
+      },
+      "thermal": {
+        "name": "Energia cieplna"
+      },
+      "other": {
+        "name": "Pozostała produkcja"
+      },
+      "import": {
+        "name": "Import"
+      },
+      "export": {
+        "name": "Eksport"
+      },
+      "net_export": {
+        "name": "Eksport netto"
+      },
+      "wind_share": {
+        "name": "Udział wiatru"
+      },
+      "fossil_free_share": {
+        "name": "Udział bezemisyjny"
+      },
+      "solar": {
+        "name": "Energia słoneczna"
+      },
+      "fossil": {
+        "name": "Energia z paliw kopalnych"
+      },
+      "exchange": {
+        "name": "Wymiana {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Wygeneruj scenę",
+      "description": "Narysuj ponownie scenę (dzień, zmierzch, noc + elementy) i ją aktywuj.",
+      "fields": {
+        "latitude": {
+          "name": "Szerokość geograficzna",
+          "description": "Domyślnie skonfigurowany dom."
+        },
+        "longitude": {
+          "name": "Długość geograficzna",
+          "description": "Domyślnie skonfigurowany dom."
+        },
+        "address": {
+          "name": "Adres",
+          "description": "Geokodowany zamiast szerokości i długości."
+        },
+        "heading": {
+          "name": "Kierunek",
+          "description": "Kierunek Street View w stopniach."
+        },
+        "extra_prompt": {
+          "name": "Dodatkowe polecenie",
+          "description": "Dodatkowe instrukcje."
+        }
+      }
+    }
+  }
+}

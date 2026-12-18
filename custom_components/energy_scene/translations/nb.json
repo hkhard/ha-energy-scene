@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Allerede konfigurert. Bruk Konfigurer på nytt for å tegne scenen på nytt.",
+      "reconfigure_successful": "Scenen er oppdatert."
+    },
+    "progress": {
+      "generate": "Tegner huset ditt: henter satellitt- og Street View-bilder, maler dagscenen, lyssetter den på nytt for skumring og natt, og finner tak, bil, vindturbiner, skorsteiner og vann. Dette tar 1-3 minutter."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Google-nøkkelen må ha Maps Static, Street View Static og Geocoding API. Gemini kan bruke samme nøkkel hvis Gemini API er aktivert.",
+        "data": {
+          "google_api_key": "Google Maps API-nøkkel",
+          "image_provider": "Bildegenerator",
+          "image_api_key": "API-nøkkel for bildegenerator (tom = Google-nøkkel)",
+          "image_model": "Modell (tom = standard)"
+        }
+      },
+      "location": {
+        "title": "Huset ditt",
+        "description": "Plasser nålen på huset ditt. En adresse overstyrer nålen.",
+        "data": {
+          "location": "Husets plassering",
+          "address": "Adresse (valgfritt)",
+          "heading": "Street View-retning i grader (tom = mot huset)",
+          "extra_prompt": "Ekstra ønsker til tegningen",
+          "grid_country": "Kraftsystem som skal vises (produksjon, forbruk og grenseflyt)"
+        }
+      },
+      "entities": {
+        "title": "Hva skal vises på huset",
+        "description": "Alt er valgfritt. Dette styrer boksene og de animerte flytene når kortet ikke har egen layout.",
+        "data": {
+          "solar_power": "Solkraft",
+          "grid_power": "Netteffekt (+ import / - eksport)",
+          "battery_power": "Batterieffekt (+ lading / - utlading)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Lading av elbil",
+          "house_power": "Husets forbruk",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller vær)",
+          "wind_speed": "Lokal vindhastighet (snurrer turbinene)",
+          "regenerate": "Tegn en ny scene"
+        }
+      },
+      "preview": {
+        "title": "Scenen din",
+        "description": "**Dag**\n\n![dag]({day})\n\n**Skumring**\n\n![skumring]({dusk})\n\n**Natt**\n\n![natt]({night})\n\nFant: {features}\n\nAdvarsler: {warnings}",
+        "data": {
+          "action": "Hva nå?",
+          "extra_prompt": "Ekstra ønsker (brukes ved ny tegning)"
+        }
+      },
+      "failed": {
+        "title": "Tegningen mislyktes",
+        "description": "{error}",
+        "data": {
+          "action": "Hva nå?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Ingen (kun bilder)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Bruk denne scenen",
+        "redraw": "Tegn på nytt",
+        "change_location": "Endre plassering"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Prøv igjen",
+        "edit_settings": "Rediger innstillinger"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Ingen",
+        "at": "Østerrike (Energy-Charts, 1-5 h forsinkelse)",
+        "be": "Belgia (Energy-Charts, 1-5 h forsinkelse)",
+        "bg": "Bulgaria (Energy-Charts, 1-5 h forsinkelse)",
+        "hr": "Kroatia (Energy-Charts, 1-5 h forsinkelse)",
+        "cz": "Tsjekkia (Energy-Charts, 1-5 h forsinkelse)",
+        "dk": "Danmark (Statnett, sanntid)",
+        "ee": "Estland (Statnett, sanntid)",
+        "fi": "Finland (Statnett, sanntid)",
+        "fr": "Frankrike (RTE, sanntid)",
+        "de": "Tyskland (Energy-Charts, 1-5 h forsinkelse)",
+        "gb": "Storbritannia (Energy-Charts, 1-5 h forsinkelse)",
+        "gr": "Hellas (Energy-Charts, 1-5 h forsinkelse)",
+        "hu": "Ungarn (Energy-Charts, 1-5 h forsinkelse)",
+        "ie": "Irland (Energy-Charts, 1-5 h forsinkelse)",
+        "it": "Italia (Energy-Charts, 1-5 h forsinkelse)",
+        "lv": "Latvia (Statnett, sanntid)",
+        "lt": "Litauen (Statnett, sanntid)",
+        "lu": "Luxemburg (Energy-Charts, 1-5 h forsinkelse)",
+        "nl": "Nederland (Energy-Charts, 1-5 h forsinkelse)",
+        "no": "Norge (Statnett, sanntid)",
+        "pl": "Polen (Energy-Charts, 1-5 h forsinkelse)",
+        "pt": "Portugal (Energy-Charts, 1-5 h forsinkelse)",
+        "ro": "Romania (Energy-Charts, 1-5 h forsinkelse)",
+        "sk": "Slovakia (Energy-Charts, 1-5 h forsinkelse)",
+        "si": "Slovenia (Energy-Charts, 1-5 h forsinkelse)",
+        "es": "Spania (Energy-Charts, 1-5 h forsinkelse)",
+        "se": "Sverige (Statnett, sanntid)",
+        "ch": "Sveits (Energy-Charts, 1-5 h forsinkelse)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Produksjon"
+      },
+      "consumption": {
+        "name": "Forbruk"
+      },
+      "hydro": {
+        "name": "Vannkraft"
+      },
+      "wind": {
+        "name": "Vindkraft"
+      },
+      "nuclear": {
+        "name": "Kjernekraft"
+      },
+      "thermal": {
+        "name": "Termisk kraft"
+      },
+      "other": {
+        "name": "Annen produksjon"
+      },
+      "import": {
+        "name": "Import"
+      },
+      "export": {
+        "name": "Eksport"
+      },
+      "net_export": {
+        "name": "Netto eksport"
+      },
+      "wind_share": {
+        "name": "Vindandel"
+      },
+      "fossil_free_share": {
+        "name": "Fossilfri andel"
+      },
+      "solar": {
+        "name": "Solkraft"
+      },
+      "fossil": {
+        "name": "Fossil kraft"
+      },
+      "exchange": {
+        "name": "Utveksling {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Generer scene",
+      "description": "Tegn scenen på nytt (dag, skumring, natt + detaljer) og aktiver den.",
+      "fields": {
+        "latitude": {
+          "name": "Breddegrad",
+          "description": "Standard er det konfigurerte huset."
+        },
+        "longitude": {
+          "name": "Lengdegrad",
+          "description": "Standard er det konfigurerte huset."
+        },
+        "address": {
+          "name": "Adresse",
+          "description": "Geokodes i stedet for bredde- og lengdegrad."
+        },
+        "heading": {
+          "name": "Retning",
+          "description": "Street View-retning i grader."
+        },
+        "extra_prompt": {
+          "name": "Ekstra forespørsel",
+          "description": "Tilleggsinstruksjoner."
+        }
+      }
+    }
+  }
+}

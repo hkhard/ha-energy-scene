@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Že nastavljeno. Za ponovno risanje scene uporabite Ponovno konfiguriraj.",
+      "reconfigure_successful": "Scena je posodobljena."
+    },
+    "progress": {
+      "generate": "Risanje vaše hiše: pridobivanje satelitskih fotografij in fotografij Street View, slikanje dnevne scene, prilagajanje osvetlitve za somrak in noč ter iskanje strehe, avtomobila, vetrnic, dimnikov in vode. To traja 1-3 minute."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Ključ Google potrebuje API-je Maps Static, Street View Static in Geocoding. Gemini lahko uporablja isti ključ, če je zanj omogočen Gemini API.",
+        "data": {
+          "google_api_key": "Ključ API za Google Maps",
+          "image_provider": "Generator slik",
+          "image_api_key": "Ključ API generatorja slik (prazno = ključ Google)",
+          "image_model": "Model (prazno = privzeti)"
+        }
+      },
+      "location": {
+        "title": "Vaša hiša",
+        "description": "Postavite oznako na svojo hišo. Naslov nadomesti oznako.",
+        "data": {
+          "location": "Lokacija hiše",
+          "address": "Naslov (neobvezno)",
+          "heading": "Smer Street View v stopinjah (prazno = proti hiši)",
+          "extra_prompt": "Dodatne želje za risbo",
+          "grid_country": "Elektroenergetski sistem za prikaz (proizvodnja, poraba in čezmejni tokovi)"
+        }
+      },
+      "entities": {
+        "title": "Kaj naj se prikaže na hiši",
+        "description": "Vse je neobvezno. Ta polja določajo okvirčke in animirane tokove, kadar kartica nima ročne postavitve.",
+        "data": {
+          "solar_power": "Moč sončnih elektrarn",
+          "grid_power": "Moč omrežja (+ uvoz / - izvoz)",
+          "battery_power": "Moč baterije (+ polnjenje / - praznjenje)",
+          "battery_soc": "Raven baterije",
+          "ev_power": "Moč polnjenja električnega vozila",
+          "house_power": "Poraba hiše",
+          "spot_price": "Cena na borzi",
+          "outdoor_temperature": "Zunanja temperatura (senzor ali vreme)",
+          "wind_speed": "Lokalna hitrost vetra (vrti vetrnice)",
+          "regenerate": "Nariši novo sceno"
+        }
+      },
+      "preview": {
+        "title": "Vaša scena",
+        "description": "**Dan**\n\n![dan]({day})\n\n**Somrak**\n\n![somrak]({dusk})\n\n**Noč**\n\n![noč]({night})\n\nNajdeno: {features}\n\nOpozorila: {warnings}",
+        "data": {
+          "action": "Kaj zdaj?",
+          "extra_prompt": "Dodatne želje (uporabljeno pri ponovnem risanju)"
+        }
+      },
+      "failed": {
+        "title": "Risanje ni uspelo",
+        "description": "{error}",
+        "data": {
+          "action": "Kaj zdaj?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Brez (samo fotografije)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Uporabi to sceno",
+        "redraw": "Nariši znova",
+        "change_location": "Spremeni lokacijo"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Poskusi znova",
+        "edit_settings": "Uredi nastavitve"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Brez",
+        "at": "Avstrija (Energy-Charts, zamik 1-5 h)",
+        "be": "Belgija (Energy-Charts, zamik 1-5 h)",
+        "bg": "Bolgarija (Energy-Charts, zamik 1-5 h)",
+        "hr": "Hrvaška (Energy-Charts, zamik 1-5 h)",
+        "cz": "Češka (Energy-Charts, zamik 1-5 h)",
+        "dk": "Danska (Statnett, v realnem času)",
+        "ee": "Estonija (Statnett, v realnem času)",
+        "fi": "Finska (Statnett, v realnem času)",
+        "fr": "Francija (RTE, v realnem času)",
+        "de": "Nemčija (Energy-Charts, zamik 1-5 h)",
+        "gb": "Združeno kraljestvo (Energy-Charts, zamik 1-5 h)",
+        "gr": "Grčija (Energy-Charts, zamik 1-5 h)",
+        "hu": "Madžarska (Energy-Charts, zamik 1-5 h)",
+        "ie": "Irska (Energy-Charts, zamik 1-5 h)",
+        "it": "Italija (Energy-Charts, zamik 1-5 h)",
+        "lv": "Latvija (Statnett, v realnem času)",
+        "lt": "Litva (Statnett, v realnem času)",
+        "lu": "Luksemburg (Energy-Charts, zamik 1-5 h)",
+        "nl": "Nizozemska (Energy-Charts, zamik 1-5 h)",
+        "no": "Norveška (Statnett, v realnem času)",
+        "pl": "Poljska (Energy-Charts, zamik 1-5 h)",
+        "pt": "Portugalska (Energy-Charts, zamik 1-5 h)",
+        "ro": "Romunija (Energy-Charts, zamik 1-5 h)",
+        "sk": "Slovaška (Energy-Charts, zamik 1-5 h)",
+        "si": "Slovenija (Energy-Charts, zamik 1-5 h)",
+        "es": "Španija (Energy-Charts, zamik 1-5 h)",
+        "se": "Švedska (Statnett, v realnem času)",
+        "ch": "Švica (Energy-Charts, zamik 1-5 h)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Proizvodnja"
+      },
+      "consumption": {
+        "name": "Poraba"
+      },
+      "hydro": {
+        "name": "Hidroelektrarne"
+      },
+      "wind": {
+        "name": "Vetrne elektrarne"
+      },
+      "nuclear": {
+        "name": "Jedrska energija"
+      },
+      "thermal": {
+        "name": "Termoelektrarne"
+      },
+      "other": {
+        "name": "Druga proizvodnja"
+      },
+      "import": {
+        "name": "Uvoz"
+      },
+      "export": {
+        "name": "Izvoz"
+      },
+      "net_export": {
+        "name": "Neto izvoz"
+      },
+      "wind_share": {
+        "name": "Delež vetra"
+      },
+      "fossil_free_share": {
+        "name": "Delež brez fosilnih goriv"
+      },
+      "solar": {
+        "name": "Sončne elektrarne"
+      },
+      "fossil": {
+        "name": "Fosilne elektrarne"
+      },
+      "exchange": {
+        "name": "Izmenjava {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Ustvari sceno",
+      "description": "Znova nariše sceno (dan, somrak, noč + značilnosti) in jo aktivira.",
+      "fields": {
+        "latitude": {
+          "name": "Zemljepisna širina",
+          "description": "Privzeto je nastavljena hiša."
+        },
+        "longitude": {
+          "name": "Zemljepisna dolžina",
+          "description": "Privzeto je nastavljena hiša."
+        },
+        "address": {
+          "name": "Naslov",
+          "description": "Pretvorjen v koordinate namesto geografske širine in dolžine."
+        },
+        "heading": {
+          "name": "Smer",
+          "description": "Smer Street View v stopinjah."
+        },
+        "extra_prompt": {
+          "name": "Dodatno navodilo",
+          "description": "Dodatna navodila."
+        }
+      }
+    }
+  }
+}

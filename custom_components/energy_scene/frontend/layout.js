@@ -1,7 +1,8 @@
 /*
- * Automatic layout: turn scene.json (detected features + chosen entities + Sweden grid
+ * Automatic layout: turn scene.json (detected features + chosen entities + the country's grid
  * sensors) into card nodes and flows, so the card works with zero YAML.
  */
+import { LABELS, COUNTRY_NAMES } from "./i18n.js?v=0.5.0";
 
 const h3 = (a, b, c) => `<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="${a}"/><rect y=".667" width="3" height=".667" fill="${b}"/><rect y="1.333" width="3" height=".667" fill="${c}"/></svg>`;
 const v3 = (a, b, c) => `<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="${a}"/><rect x="1" width="1" height="2" fill="${b}"/><rect x="2" width="1" height="2" fill="${c}"/></svg>`;
@@ -55,20 +56,13 @@ export function flagSvg(code) {
   return "";
 }
 
-// Country names: [English, Swedish]
-const COUNTRY = {
-  AL: ["Albania", "Albanien"], AT: ["Austria", "Österrike"], BA: ["Bosnia", "Bosnien"], BE: ["Belgium", "Belgien"],
-  BG: ["Bulgaria", "Bulgarien"], CH: ["Switzerland", "Schweiz"], CZ: ["Czechia", "Tjeckien"], DE: ["Germany", "Tyskland"],
-  DK: ["Denmark", "Danmark"], EE: ["Estonia", "Estland"], ES: ["Spain", "Spanien"], FI: ["Finland", "Finland"],
-  FR: ["France", "Frankrike"], GB: ["Great Britain", "Storbritannien"], GR: ["Greece", "Grekland"], HR: ["Croatia", "Kroatien"],
-  HU: ["Hungary", "Ungern"], IE: ["Ireland", "Irland"], IT: ["Italy", "Italien"], LT: ["Lithuania", "Litauen"],
-  LU: ["Luxembourg", "Luxemburg"], LV: ["Latvia", "Lettland"], MD: ["Moldova", "Moldavien"], ME: ["Montenegro", "Montenegro"],
-  MK: ["North Macedonia", "Nordmakedonien"], NL: ["Netherlands", "Nederländerna"], NO: ["Norway", "Norge"],
-  PL: ["Poland", "Polen"], PT: ["Portugal", "Portugal"], RO: ["Romania", "Rumänien"], RS: ["Serbia", "Serbien"],
-  SE: ["Sweden", "Sverige"], SI: ["Slovenia", "Slovenien"], SK: ["Slovakia", "Slovakien"], TR: ["Turkey", "Turkiet"],
-  UA: ["Ukraine", "Ukraina"], XK: ["Kosovo", "Kosovo"], DEBE: ["Germany & Belgium", "Tyskland & Belgien"],
-};
-export const countryName = (code, sv) => (COUNTRY[code] || [code, code])[sv ? 1 : 0];
+/** Our language for a Home Assistant language: "de", "pt-BR" -> "pt", "nn" -> "nb", else "en". */
+export function pickLang(lang) {
+  const l = String(lang || "en").replace("_", "-"), base = l.split("-")[0];
+  for (const c of [l, base, base === "no" || base === "nn" ? "nb" : null]) if (c && LABELS[c]) return c;
+  return "en";
+}
+export const countryName = (code, lang) => COUNTRY_NAMES[pickLang(lang)]?.[code] || COUNTRY_NAMES.en[code] || code;
 
 // Roughly the installed wind power per country (MW): national wind output / this = rotor speed
 export const WIND_MAX = { SE: 17000, NO: 6000, FI: 9000, DK: 7500, EE: 700, LV: 300, LT: 1500, FR: 25000, DE: 75000,
@@ -79,23 +73,6 @@ export const WIND_MAX = { SE: 17000, NO: 6000, FI: 9000, DK: 7500, EE: 700, LV: 
 const LEFT = { SE: "NO", NO: "SE", FI: "SE", DK: "NO", EE: "FI", LV: "EE", LT: "SE", FR: "ES", DE: "NL",
   NL: "GB", BE: "GB", AT: "DE", CH: "FR", CZ: "DE", PL: "DE", IT: "FR", ES: "PT", PT: "ES", IE: "GB", GB: "IE" };
 
-const NAMES = {
-  sv: { wind: "Vindkraft", hydro: "Vattenkraft", nuclear: "Kärnkraft", other: "Värme, sol & övrigt", other_plain: "Övrigt",
-        solar_nat: "Solkraft", fossil: "Fossilt", thermal: "Värmekraft",
-        share: "av produktionen", solar: "Solceller", home: "Hemma", car: "Bilen", battery: "Batteri",
-        buys: "Köper", sells: "Säljer", charging: "Laddar", price: "Spotpris", weather: "Ute",
-        mix: "Energislag just nu", system: (c) => (c === "SE" ? "Sveriges elsystem just nu" : `Elsystemet i ${countryName(c, true)} just nu`),
-        production: "produktion",
-        consumption: "förbrukning", export: "export", import: "import", net_export: "nettoexport",
-        fossil_free: " fossilfritt", wind_share: " vind", borders: "Utlandsförbindelser" },
-  en: { wind: "Wind", hydro: "Hydro", nuclear: "Nuclear", other: "CHP, solar & other", other_plain: "Other",
-        solar_nat: "Solar", fossil: "Fossil", thermal: "Thermal",
-        share: "of production", solar: "Solar", home: "Home", car: "Car", battery: "Battery",
-        buys: "Buying", sells: "Selling", charging: "Charging", price: "Spot price", weather: "Outside",
-        mix: "Energy mix now", system: (c) => `${countryName(c, false)}'s power system now`, production: "production",
-        consumption: "consumption", export: "export", import: "import", net_export: "net export",
-        fossil_free: " fossil free", wind_share: " wind", borders: "Interconnectors" },
-};
 
 export const COLORS = { wind: "#26c6da", hydro: "#448aff", nuclear: "#ab47bc", other: "#ff7043",
   solar_nat: "#ffb300", fossil: "#8d6e63", thermal: "#ff8a65",
@@ -139,7 +116,8 @@ class Placer {
 
 /** Build {nodes, flows} from the manifest. `has(entity)` tells which entities exist. */
 export function autoLayout(m, lang = "en", has = () => true) {
-  const T = NAMES[lang?.startsWith("sv") ? "sv" : "en"];
+  const L = pickLang(lang);
+  const T = { ...LABELS.en, ...LABELS[L] };
   const f = m.features || {};
   const e = m.entities || {};
   const g = m.grid || {};
@@ -152,7 +130,6 @@ export function autoLayout(m, lang = "en", has = () => true) {
 
   // ---- cross-border chips first, so plant boxes are placed around them ----
   const home = (m.grid_country || "SE").toUpperCase();
-  const sv = !!lang?.startsWith("sv");
   const border = (cc) => g[`exchange_${cc.toLowerCase()}`];
   const leftE = f.edge_left || [0, 30], rightE = f.edge_right || [100, 30];
   const all = Object.keys(g).filter((k) => k.startsWith("exchange_")).map((k) => k.slice(9).toUpperCase())
@@ -171,7 +148,7 @@ export function autoLayout(m, lang = "en", has = () => true) {
       const id = cc === "NO" && side === "left" ? "b_no" : `b_${cc}`;  // ids used by node_overrides
       const anchor = side === "right" ? [99.2 - 13.2, y + 2.3] : [1.2, y + 2.3];
       const edgePt = side === "right" ? [Math.min(edge[0], 97) - 6, edge[1]] : edge;
-      nodes.push({ id, style: "border", country: cc, title: countryName(cc, sv), entity: border(cc), y, anchor, leader: false,
+      nodes.push({ id, style: "border", country: cc, title: countryName(cc, L), entity: border(cc), y, anchor, leader: false,
         ...(side === "right" ? { right: 0.8, anchor_dot: false } : { x: 0.8 }) });
       flows.push({ entity: border(cc), style: "powerline", width: list.length > 1 ? 1.6 : 2, max: 3e9, dots: list.length > 1 ? 2 : 3,
         path: [...(hub ? [hub] : []), edgePt, anchor], colors: { positive: COLORS.export, negative: COLORS.import } });
@@ -250,7 +227,7 @@ export function autoLayout(m, lang = "en", has = () => true) {
       // Statnett's "not specified" holds CHP and solar; elsewhere solar has its own row
       { name: g.solar ? T.other_plain : T.other, entity: g.other, color: COLORS.other },
     ].filter((s) => s.entity && has(s.entity)) });
-    nodes.push({ id: "system", style: "stats", dock: "bottom-right", title: T.system(home), items: [
+    nodes.push({ id: "system", style: "stats", dock: "bottom-right", title: T.home_system?.[home] || T.system.replace("{country}", countryName(home, L)), items: [
       { entity: g.production, label: T.production, power_unit: "GW", decimals: 1 },
       { entity: g.consumption, label: T.consumption, power_unit: "GW", decimals: 1 },
       { entity: g.net_export, label: T.net_export, power_unit: "GW", decimals: 2, color: COLORS.export, negative_color: COLORS.import },

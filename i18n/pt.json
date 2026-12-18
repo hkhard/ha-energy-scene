@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Já configurado. Use Reconfigurar para redesenhar a cena.",
+        "reconfigure_successful": "Cena atualizada."
+      },
+      "progress": {
+        "generate": "A desenhar a sua casa: a obter fotos de satélite e Street View, a pintar a cena de dia, a reiluminá-la para o crepúsculo e a noite e a localizar telhado, carro, turbinas, chaminés e água. Isto demora 1-3 minutos."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "A chave do Google precisa das APIs Maps Static, Street View Static e Geocoding. O Gemini pode usar a mesma chave se a API Gemini estiver ativada para ela.",
+          "data": {
+            "google_api_key": "Chave da API Google Maps",
+            "image_provider": "Gerador de imagens",
+            "image_api_key": "Chave da API do gerador de imagens (vazio = chave Google)",
+            "image_model": "Modelo (vazio = predefinido)"
+          }
+        },
+        "location": {
+          "title": "A sua casa",
+          "description": "Coloque o pin na sua casa. Uma morada substitui o pin.",
+          "data": {
+            "location": "Localização da casa",
+            "address": "Morada (opcional)",
+            "heading": "Direção do Street View em graus (vazio = em direção à casa)",
+            "extra_prompt": "Pedidos extra para o desenho",
+            "grid_country": "Sistema elétrico a mostrar (produção, consumo e fluxos transfronteiriços)"
+          }
+        },
+        "entities": {
+          "title": "O que deve ser mostrado na casa",
+          "description": "Tudo opcional. Estes valores controlam as caixas e os fluxos animados quando o cartão não tem layout manual.",
+          "data": {
+            "solar_power": "Potência solar",
+            "grid_power": "Potência da rede (+ importação / - exportação)",
+            "battery_power": "Potência da bateria (+ carga / - descarga)",
+            "battery_soc": "Nível da bateria",
+            "ev_power": "Potência de carregamento do carro elétrico",
+            "house_power": "Consumo da casa",
+            "spot_price": "Preço spot",
+            "outdoor_temperature": "Temperatura exterior (sensor ou meteorologia)",
+            "wind_speed": "Velocidade do vento local (faz girar as turbinas)",
+            "regenerate": "Desenhar uma nova cena"
+          }
+        },
+        "preview": {
+          "title": "A sua cena",
+          "description": "**Dia**\n\n![dia]({day})\n\n**Crepúsculo**\n\n![crepúsculo]({dusk})\n\n**Noite**\n\n![noite]({night})\n\nEncontrado: {features}\n\nAvisos: {warnings}",
+          "data": {
+            "action": "E agora?",
+            "extra_prompt": "Pedidos extra (usados ao redesenhar)"
+          }
+        },
+        "failed": {
+          "title": "Falha no desenho",
+          "description": "{error}",
+          "data": {
+            "action": "E agora?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Nenhum (apenas fotos)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Usar esta cena",
+          "redraw": "Desenhar novamente",
+          "change_location": "Alterar localização"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Tentar novamente",
+          "edit_settings": "Editar definições"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Produção"
+        },
+        "consumption": {
+          "name": "Consumo"
+        },
+        "hydro": {
+          "name": "Energia hídrica"
+        },
+        "wind": {
+          "name": "Energia eólica"
+        },
+        "nuclear": {
+          "name": "Energia nuclear"
+        },
+        "thermal": {
+          "name": "Energia térmica"
+        },
+        "other": {
+          "name": "Outra produção"
+        },
+        "import": {
+          "name": "Importação"
+        },
+        "export": {
+          "name": "Exportação"
+        },
+        "net_export": {
+          "name": "Exportação líquida"
+        },
+        "wind_share": {
+          "name": "Quota eólica"
+        },
+        "fossil_free_share": {
+          "name": "Quota sem fósseis"
+        },
+        "solar": {
+          "name": "Energia solar"
+        },
+        "fossil": {
+          "name": "Energia fóssil"
+        },
+        "exchange": {
+          "name": "Intercâmbio {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Gerar cena",
+        "description": "Redesenhar a cena (dia, crepúsculo, noite + elementos) e ativá-la.",
+        "fields": {
+          "latitude": {
+            "name": "Latitude",
+            "description": "Por defeito, a casa configurada."
+          },
+          "longitude": {
+            "name": "Longitude",
+            "description": "Por defeito, a casa configurada."
+          },
+          "address": {
+            "name": "Morada",
+            "description": "Geocodificada em vez de latitude/longitude."
+          },
+          "heading": {
+            "name": "Direção",
+            "description": "Direção do Street View em graus."
+          },
+          "extra_prompt": {
+            "name": "Pedido extra",
+            "description": "Instruções adicionais."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Nenhum",
+  "grid_sources": {
+    "statnett": "Statnett, em direto",
+    "rte": "RTE, em direto",
+    "energy_charts": "Energy-Charts, atraso de 1-5 h"
+  },
+  "device": "Sistema elétrico: {country}",
+  "card": {
+    "wind": "Eólica",
+    "hydro": "Hídrica",
+    "nuclear": "Nuclear",
+    "other": "Cogeração, solar e outros",
+    "other_plain": "Outros",
+    "solar_nat": "Solar",
+    "fossil": "Fóssil",
+    "thermal": "Térmica",
+    "share": "da produção",
+    "solar": "Solar",
+    "home": "Casa",
+    "car": "Carro",
+    "battery": "Bateria",
+    "buys": "A comprar",
+    "sells": "A vender",
+    "charging": "A carregar",
+    "price": "Preço spot",
+    "weather": "Exterior",
+    "mix": "Mix energético agora",
+    "production": "produção",
+    "consumption": "consumo",
+    "export": "exportação",
+    "import": "importação",
+    "net_export": "exportação líquida",
+    "fossil_free": " sem fósseis",
+    "wind_share": " eólica",
+    "borders": "Interligações",
+    "system": "Sistema elétrico: {country} agora",
+    "load_error": "Não foi possível carregar {url}: {error}. Execute a configuração do Energy Scene ou defina \"image:\"."
+  }
+}

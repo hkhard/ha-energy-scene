@@ -28,7 +28,8 @@ country's power system**, with import and export on every interconnector to its 
   - **Germany, Netherlands, Belgium, Austria, Switzerland, Czechia, Poland, Italy, Spain, Portugal,
     Ireland, Great Britain** and 8 more: Energy-Charts (Fraunhofer ISE, ENTSO-E data), 1 to 5 hours
     behind real time.
-- **Swedish and English** labels follow your Home Assistant language.
+- **23 languages**, following your Home Assistant language: setup, sensors, the card and country
+  names in Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Norwegian (Bokmål), Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish and Swedish.
 
 ## Quick start
 
@@ -71,6 +72,6 @@ open http://localhost:8000/examples/demo.html     # controls for sun, weather, w
 
 ## Status
 
-Version **0.4.0**. Installs with HACS (custom repository) or the install script. Requires Home
+Version **0.5.0**. Installs with HACS (custom repository) or the install script. Requires Home
 Assistant 2024.11 or newer. Grid data covers 28 European countries (see
 [chapter 6](docs/user/06-power-system.md)). The scene itself works anywhere Google Maps has imagery.

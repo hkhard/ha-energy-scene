@@ -7,7 +7,9 @@ custom_components/energy_scene/   the integration (what gets installed)
   __init__.py config_flow.py scene.py generator.py const.py
   countries.py svk.py sources.py grid.py sensor.py files.py resource.py
   frontend/                       the card: energy-scene-card.js, layout.js, ambient.js
-  translations/ en.json sv.json   UI strings (strings.json is the English source)
+  translations/ <lang>.json       generated UI strings, 23 languages (do not edit, see below)
+  names.py, frontend/i18n.js      generated country names and card labels
+i18n/<lang>.json                  translation sources (edit these)
   services.yaml manifest.json
 docs/                             architecture, this file, user guide, demo.gif
 examples/                         demo.html, demo scene, dashboard.yaml, svk-snapshot.json
@@ -136,16 +138,46 @@ Useful places on the box:
   `docs/user/08-customising.md`.
 - **Writing style**: no em dashes. Short sentences.
 
+## Translations
+
+All user-visible text lives in `i18n/<lang>.json`, one file per language:
+
+| Key | Used for |
+|---|---|
+| `integration` | Config flow, sensor names and the action, in Home Assistant's `strings.json` format |
+| `grid_none`, `grid_sources` | The country picker. The options are built as "*country* (*source phrase*)" |
+| `device` | Device name pattern, for example `"Stromsystem: {country}"` |
+| `card` | Card labels. `card.system` is the panel title pattern |
+| `home_titles` | Optional exact names for one home country (Swedish uses it for "Sveriges elsystem") |
+
+Country names are not translated by hand. `scripts/gen_i18n.py` takes them from CLDR (the
+`babel` package). Patterns with `{country}` must read well with the nominative name, so many
+languages use a colon form.
+
+```bash
+uv run --with babel python scripts/gen_i18n.py              # validate all and regenerate
+uv run --with babel python scripts/gen_i18n.py --check de   # validate one language only
+```
+
+The generator checks that every language has every key, the same `{placeholders}`, the same
+markdown images and the leading spaces of suffixes such as `card.fossil_free`. It writes
+`strings.json`, `translations/*.json` (plus `pt-BR.json` copied from `pt`), `names.py` and
+`frontend/i18n.js`. Commit both the sources and the generated files.
+
+To add a language: copy `i18n/en.json` to `i18n/<code>.json` (the Home Assistant language code),
+translate it, run the generator, and add the language to the lists in `README.md` and
+`docs/user/05-card.md`.
+
 ## Releasing
 
 1. Bump the version in all four places:
    - `custom_components/energy_scene/manifest.json` → `"version"`
    - `custom_components/energy_scene/__init__.py` → `VERSION`
-   - `custom_components/energy_scene/frontend/energy-scene-card.js` → `VERSION` and the two
-     `?v=` import strings
+   - `custom_components/energy_scene/frontend/energy-scene-card.js` → `VERSION` and its three
+     `?v=` import strings, plus the `?v=` import in `layout.js`
    - `README.md` → *Status*
 
-   Check with `grep -rn "0\.3\." --include=*.py --include=*.js --include=*.json .`
+   Check with `grep -rn "?v=\|VERSION\|\"version\"" custom_components README.md`
 2. Run all tests (above).
 3. Commit, tag and push:
 
@@ -180,4 +212,4 @@ docker run --rm --platform linux/amd64 -v "$PWD":/github/workspace \
 | Card does not update | Browser devtools console. The card logs `ENERGY-SCENE-CARD <version>` on load |
 | Rotors drawn twice | `features.static_parts` should be `true` when clean-up failed |
 | Grid sensors unavailable | `curl` the country's source from the box: `https://driftsdata.statnett.no/restapi/PhysicalFlowMap/GetFlow`, the RTE URL or `https://api.energy-charts.info/public_power?country=de` |
-| A new country | Add it to `countries.py` (`NAMES`, `PROVIDERS`, `NEIGHBOURS`, `ALIASES`), and to `layout.js` (`COUNTRY`, `FLAGS`, `LEFT`, `WIND_MAX`). Regenerate the `grid_country` options in `strings.json` and both translations. `test_country_tables_are_complete` checks that they agree |
+| A new country | Add it to `countries.py` (`NAMES`, `PROVIDERS`, `NEIGHBOURS`, `ALIASES`), and to `layout.js` (`FLAGS`, `LEFT`, `WIND_MAX`). Run `scripts/gen_i18n.py` to rebuild the country picker and the country names in every language. `test_country_tables_are_complete` checks that they agree |

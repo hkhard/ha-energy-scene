@@ -31,3 +31,5 @@ jobs:
       - run: uv run -q --with pytest --with aiohttp pytest -q tests/test_pure.py
       - run: uv run -q --python 3.13 --with pytest-homeassistant-custom-component pytest -q tests/ha -p no:cacheprovider -o asyncio_mode=auto
       - run: for f in custom_components/energy_scene/frontend/*.js; do node --check "$f"; done
+      - name: Generated translations are up to date
+        run: uv run -q --with babel python scripts/gen_i18n.py && git diff --exit-code

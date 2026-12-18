@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Already configured. Use Reconfigure to redraw the scene.",
+        "reconfigure_successful": "Scene updated."
+      },
+      "progress": {
+        "generate": "Drawing your house: fetching satellite and Street View photos, painting the day scene, relighting it for dusk and night and locating roof, car, turbines, chimneys and water. This takes 1-3 minutes."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Google key needs Maps Static, Street View Static and Geocoding APIs. Gemini can use the same key if the Gemini API is enabled for it.",
+          "data": {
+            "google_api_key": "Google Maps API key",
+            "image_provider": "Image generator",
+            "image_api_key": "Image generator API key (blank = Google key)",
+            "image_model": "Model (blank = default)"
+          }
+        },
+        "location": {
+          "title": "Your house",
+          "description": "Place the pin on your house. An address overrides the pin.",
+          "data": {
+            "location": "House location",
+            "address": "Address (optional)",
+            "heading": "Street View direction in degrees (blank = towards the house)",
+            "extra_prompt": "Extra wishes for the drawing",
+            "grid_country": "Power system to show (production, consumption and cross-border flows)"
+          }
+        },
+        "entities": {
+          "title": "What should be shown on the house",
+          "description": "All optional. These drive the boxes and animated flows when the card has no manual layout.",
+          "data": {
+            "solar_power": "Solar power",
+            "grid_power": "Grid power (+ import / - export)",
+            "battery_power": "Battery power (+ charge / - discharge)",
+            "battery_soc": "Battery level",
+            "ev_power": "EV charging power",
+            "house_power": "House consumption",
+            "spot_price": "Spot price",
+            "outdoor_temperature": "Outdoor temperature (sensor or weather)",
+            "wind_speed": "Local wind speed (spins the turbines)",
+            "regenerate": "Draw a new scene"
+          }
+        },
+        "preview": {
+          "title": "Your scene",
+          "description": "**Day**\n\n![day]({day})\n\n**Dusk**\n\n![dusk]({dusk})\n\n**Night**\n\n![night]({night})\n\nFound: {features}\n\nWarnings: {warnings}",
+          "data": {
+            "action": "What now?",
+            "extra_prompt": "Extra wishes (used when redrawing)"
+          }
+        },
+        "failed": {
+          "title": "Drawing failed",
+          "description": "{error}",
+          "data": {
+            "action": "What now?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "None (photos only)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Use this scene",
+          "redraw": "Draw again",
+          "change_location": "Change location"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Try again",
+          "edit_settings": "Edit settings"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Production"
+        },
+        "consumption": {
+          "name": "Consumption"
+        },
+        "hydro": {
+          "name": "Hydro power"
+        },
+        "wind": {
+          "name": "Wind power"
+        },
+        "nuclear": {
+          "name": "Nuclear power"
+        },
+        "thermal": {
+          "name": "Thermal power"
+        },
+        "other": {
+          "name": "Other production"
+        },
+        "import": {
+          "name": "Import"
+        },
+        "export": {
+          "name": "Export"
+        },
+        "net_export": {
+          "name": "Net export"
+        },
+        "wind_share": {
+          "name": "Wind share"
+        },
+        "fossil_free_share": {
+          "name": "Fossil-free share"
+        },
+        "solar": {
+          "name": "Solar power"
+        },
+        "fossil": {
+          "name": "Fossil power"
+        },
+        "exchange": {
+          "name": "Exchange {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Generate scene",
+        "description": "Redraw the scene (day, dusk, night + features) and activate it.",
+        "fields": {
+          "latitude": {
+            "name": "Latitude",
+            "description": "Defaults to the configured house."
+          },
+          "longitude": {
+            "name": "Longitude",
+            "description": "Defaults to the configured house."
+          },
+          "address": {
+            "name": "Address",
+            "description": "Geocoded instead of lat/lon."
+          },
+          "heading": {
+            "name": "Heading",
+            "description": "Street View heading in degrees."
+          },
+          "extra_prompt": {
+            "name": "Extra prompt",
+            "description": "Additional instructions."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "None",
+  "grid_sources": {
+    "statnett": "Statnett, live",
+    "rte": "RTE, live",
+    "energy_charts": "Energy-Charts, 1-5 h delay"
+  },
+  "device": "{country} power system",
+  "card": {
+    "wind": "Wind",
+    "hydro": "Hydro",
+    "nuclear": "Nuclear",
+    "other": "CHP, solar & other",
+    "other_plain": "Other",
+    "solar_nat": "Solar",
+    "fossil": "Fossil",
+    "thermal": "Thermal",
+    "share": "of production",
+    "solar": "Solar",
+    "home": "Home",
+    "car": "Car",
+    "battery": "Battery",
+    "buys": "Buying",
+    "sells": "Selling",
+    "charging": "Charging",
+    "price": "Spot price",
+    "weather": "Outside",
+    "mix": "Energy mix now",
+    "production": "production",
+    "consumption": "consumption",
+    "export": "export",
+    "import": "import",
+    "net_export": "net export",
+    "fossil_free": " fossil free",
+    "wind_share": " wind",
+    "borders": "Interconnectors",
+    "system": "{country}'s power system now",
+    "load_error": "Could not load {url}: {error}. Run the Energy Scene setup or set \"image:\"."
+  }
+}

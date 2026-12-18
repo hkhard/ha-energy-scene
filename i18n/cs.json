@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Už je nastaveno. Pro překreslení scény použijte Překonfigurovat.",
+        "reconfigure_successful": "Scéna byla aktualizována."
+      },
+      "progress": {
+        "generate": "Kreslím váš dům: stahuji satelitní snímky a snímky Street View, maluji denní scénu, přesvětluji ji pro soumrak a noc a hledám střechu, auto, větrné turbíny, komíny a vodu. Trvá to 1-3 minuty."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Klíč Google potřebuje rozhraní Maps Static, Street View Static a Geocoding API. Gemini může použít stejný klíč, pokud je pro něj povoleno Gemini API.",
+          "data": {
+            "google_api_key": "API klíč Google Maps",
+            "image_provider": "Generátor obrázků",
+            "image_api_key": "API klíč generátoru obrázků (prázdné = klíč Google)",
+            "image_model": "Model (prázdné = výchozí)"
+          }
+        },
+        "location": {
+          "title": "Váš dům",
+          "description": "Umístěte špendlík na svůj dům. Adresa má přednost před špendlíkem.",
+          "data": {
+            "location": "Poloha domu",
+            "address": "Adresa (volitelné)",
+            "heading": "Směr Street View ve stupních (prázdné = směrem k domu)",
+            "extra_prompt": "Další přání k obrázku",
+            "grid_country": "Elektrizační soustava k zobrazení (výroba, spotřeba a přeshraniční toky)"
+          }
+        },
+        "entities": {
+          "title": "Co se má zobrazit na domě",
+          "description": "Vše je volitelné. Tyto hodnoty řídí boxy a animované toky, pokud karta nemá ruční rozložení.",
+          "data": {
+            "solar_power": "Výkon solárních panelů",
+            "grid_power": "Výkon sítě (+ odběr / - dodávka)",
+            "battery_power": "Výkon baterie (+ nabíjení / - vybíjení)",
+            "battery_soc": "Stav baterie",
+            "ev_power": "Výkon nabíjení elektromobilu",
+            "house_power": "Spotřeba domu",
+            "spot_price": "Spotová cena",
+            "outdoor_temperature": "Venkovní teplota (senzor nebo počasí)",
+            "wind_speed": "Místní rychlost větru (točí turbíny)",
+            "regenerate": "Nakreslit novou scénu"
+          }
+        },
+        "preview": {
+          "title": "Vaše scéna",
+          "description": "**Den**\n\n![den]({day})\n\n**Soumrak**\n\n![soumrak]({dusk})\n\n**Noc**\n\n![noc]({night})\n\nNalezeno: {features}\n\nUpozornění: {warnings}",
+          "data": {
+            "action": "Co dál?",
+            "extra_prompt": "Další přání (použije se při překreslení)"
+          }
+        },
+        "failed": {
+          "title": "Kreslení se nezdařilo",
+          "description": "{error}",
+          "data": {
+            "action": "Co dál?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Žádný (jen fotografie)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Použít tuto scénu",
+          "redraw": "Nakreslit znovu",
+          "change_location": "Změnit polohu"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Zkusit znovu",
+          "edit_settings": "Upravit nastavení"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Výroba"
+        },
+        "consumption": {
+          "name": "Spotřeba"
+        },
+        "hydro": {
+          "name": "Vodní energie"
+        },
+        "wind": {
+          "name": "Větrná energie"
+        },
+        "nuclear": {
+          "name": "Jaderná energie"
+        },
+        "thermal": {
+          "name": "Tepelná energie"
+        },
+        "other": {
+          "name": "Ostatní výroba"
+        },
+        "import": {
+          "name": "Import"
+        },
+        "export": {
+          "name": "Export"
+        },
+        "net_export": {
+          "name": "Čistý export"
+        },
+        "wind_share": {
+          "name": "Podíl větru"
+        },
+        "fossil_free_share": {
+          "name": "Podíl bezuhlíkové energie"
+        },
+        "solar": {
+          "name": "Solární energie"
+        },
+        "fossil": {
+          "name": "Fosilní energie"
+        },
+        "exchange": {
+          "name": "Výměna {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Vygenerovat scénu",
+        "description": "Překreslí scénu (den, soumrak, noc a detaily) a aktivuje ji.",
+        "fields": {
+          "latitude": {
+            "name": "Zeměpisná šířka",
+            "description": "Výchozí je nastavený dům."
+          },
+          "longitude": {
+            "name": "Zeměpisná délka",
+            "description": "Výchozí je nastavený dům."
+          },
+          "address": {
+            "name": "Adresa",
+            "description": "Převede se na souřadnice místo šířky a délky."
+          },
+          "heading": {
+            "name": "Směr",
+            "description": "Směr Street View ve stupních."
+          },
+          "extra_prompt": {
+            "name": "Další pokyn",
+            "description": "Doplňující instrukce."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Žádná",
+  "grid_sources": {
+    "statnett": "Statnett, živě",
+    "rte": "RTE, živě",
+    "energy_charts": "Energy-Charts, zpoždění 1-5 h"
+  },
+  "device": "Elektrizační soustava: {country}",
+  "card": {
+    "wind": "Vítr",
+    "hydro": "Voda",
+    "nuclear": "Jádro",
+    "other": "KVET, solár a ostatní",
+    "other_plain": "Ostatní",
+    "solar_nat": "Solár",
+    "fossil": "Fosilní",
+    "thermal": "Tepelná",
+    "share": "z výroby",
+    "solar": "Solár",
+    "home": "Dům",
+    "car": "Auto",
+    "battery": "Baterie",
+    "buys": "Odebírá",
+    "sells": "Prodává",
+    "charging": "Nabíjí se",
+    "price": "Spotová cena",
+    "weather": "Venku",
+    "mix": "Energetický mix nyní",
+    "production": "výroba",
+    "consumption": "spotřeba",
+    "export": "export",
+    "import": "import",
+    "net_export": "čistý export",
+    "fossil_free": " bez fosilních paliv",
+    "wind_share": " vítr",
+    "borders": "Propojení",
+    "system": "Elektrizační soustava nyní: {country}",
+    "load_error": "Nelze načíst {url}: {error}. Spusťte nastavení Energy Scene nebo nastavte \"image:\"."
+  }
+}

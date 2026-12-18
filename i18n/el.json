@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Έχει ήδη ρυθμιστεί. Χρησιμοποιήστε την επιλογή Επαναδιαμόρφωση για να σχεδιάσετε ξανά τη σκηνή.",
+        "reconfigure_successful": "Η σκηνή ενημερώθηκε."
+      },
+      "progress": {
+        "generate": "Σχεδιάζεται το σπίτι σας: λήψη δορυφορικών εικόνων και εικόνων Street View, ζωγραφική της σκηνής ημέρας, επαναφωτισμός για σούρουπο και νύχτα και εντοπισμός στέγης, αυτοκινήτου, ανεμογεννητριών, καπνοδόχων και νερού. Διαρκεί 1-3 λεπτά."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Το κλειδί Google χρειάζεται τα API Maps Static, Street View Static και Geocoding. Το Gemini μπορεί να χρησιμοποιήσει το ίδιο κλειδί, αν είναι ενεργοποιημένο το Gemini API.",
+          "data": {
+            "google_api_key": "Κλειδί API Google Maps",
+            "image_provider": "Γεννήτρια εικόνων",
+            "image_api_key": "Κλειδί API γεννήτριας εικόνων (κενό = κλειδί Google)",
+            "image_model": "Μοντέλο (κενό = προεπιλογή)"
+          }
+        },
+        "location": {
+          "title": "Το σπίτι σας",
+          "description": "Τοποθετήστε τη σήμανση στο σπίτι σας. Μια διεύθυνση αντικαθιστά τη σήμανση.",
+          "data": {
+            "location": "Τοποθεσία σπιτιού",
+            "address": "Διεύθυνση (προαιρετικό)",
+            "heading": "Κατεύθυνση Street View σε μοίρες (κενό = προς το σπίτι)",
+            "extra_prompt": "Επιπλέον επιθυμίες για το σχέδιο",
+            "grid_country": "Σύστημα ηλεκτρισμού προς εμφάνιση (παραγωγή, κατανάλωση και διασυνδέσεις)"
+          }
+        },
+        "entities": {
+          "title": "Τι θα εμφανίζεται στο σπίτι",
+          "description": "Όλα είναι προαιρετικά. Ελέγχουν τα πλαίσια και τις κινούμενες ροές όταν η κάρτα δεν έχει χειροκίνητη διάταξη.",
+          "data": {
+            "solar_power": "Ηλιακή ισχύς",
+            "grid_power": "Ισχύς δικτύου (+ εισαγωγή / - εξαγωγή)",
+            "battery_power": "Ισχύς μπαταρίας (+ φόρτιση / - εκφόρτιση)",
+            "battery_soc": "Στάθμη μπαταρίας",
+            "ev_power": "Ισχύς φόρτισης ηλεκτρικού οχήματος",
+            "house_power": "Κατανάλωση σπιτιού",
+            "spot_price": "Τιμή χονδρικής",
+            "outdoor_temperature": "Εξωτερική θερμοκρασία (αισθητήρας ή καιρός)",
+            "wind_speed": "Τοπική ταχύτητα ανέμου (περιστρέφει τις ανεμογεννήτριες)",
+            "regenerate": "Σχεδίασε νέα σκηνή"
+          }
+        },
+        "preview": {
+          "title": "Η σκηνή σας",
+          "description": "**Ημέρα**\n\n![day]({day})\n\n**Σούρουπο**\n\n![dusk]({dusk})\n\n**Νύχτα**\n\n![night]({night})\n\nΒρέθηκαν: {features}\n\nΠροειδοποιήσεις: {warnings}",
+          "data": {
+            "action": "Τι τώρα;",
+            "extra_prompt": "Επιπλέον επιθυμίες (χρησιμοποιούνται κατά το νέο σχέδιο)"
+          }
+        },
+        "failed": {
+          "title": "Το σχέδιο απέτυχε",
+          "description": "{error}",
+          "data": {
+            "action": "Τι τώρα;"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Κανένα (μόνο φωτογραφίες)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Χρήση αυτής της σκηνής",
+          "redraw": "Σχεδίασε ξανά",
+          "change_location": "Αλλαγή τοποθεσίας"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Δοκιμάστε ξανά",
+          "edit_settings": "Επεξεργασία ρυθμίσεων"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Παραγωγή"
+        },
+        "consumption": {
+          "name": "Κατανάλωση"
+        },
+        "hydro": {
+          "name": "Υδροηλεκτρική ενέργεια"
+        },
+        "wind": {
+          "name": "Αιολική ενέργεια"
+        },
+        "nuclear": {
+          "name": "Πυρηνική ενέργεια"
+        },
+        "thermal": {
+          "name": "Θερμοηλεκτρική ενέργεια"
+        },
+        "other": {
+          "name": "Λοιπή παραγωγή"
+        },
+        "import": {
+          "name": "Εισαγωγή"
+        },
+        "export": {
+          "name": "Εξαγωγή"
+        },
+        "net_export": {
+          "name": "Καθαρή εξαγωγή"
+        },
+        "wind_share": {
+          "name": "Αιολικό μερίδιο"
+        },
+        "fossil_free_share": {
+          "name": "Μερίδιο χωρίς ορυκτά καύσιμα"
+        },
+        "solar": {
+          "name": "Ηλιακή ενέργεια"
+        },
+        "fossil": {
+          "name": "Ορυκτή ενέργεια"
+        },
+        "exchange": {
+          "name": "Ανταλλαγή {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Δημιουργία σκηνής",
+        "description": "Ξανασχεδιάζει τη σκηνή (ημέρα, σούρουπο, νύχτα και στοιχεία) και την ενεργοποιεί.",
+        "fields": {
+          "latitude": {
+            "name": "Γεωγραφικό πλάτος",
+            "description": "Προεπιλογή είναι το ρυθμισμένο σπίτι."
+          },
+          "longitude": {
+            "name": "Γεωγραφικό μήκος",
+            "description": "Προεπιλογή είναι το ρυθμισμένο σπίτι."
+          },
+          "address": {
+            "name": "Διεύθυνση",
+            "description": "Γεωκωδικοποιείται αντί για γεωγραφικό πλάτος και μήκος."
+          },
+          "heading": {
+            "name": "Κατεύθυνση",
+            "description": "Κατεύθυνση Street View σε μοίρες."
+          },
+          "extra_prompt": {
+            "name": "Επιπλέον οδηγία",
+            "description": "Πρόσθετες οδηγίες."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Κανένα",
+  "grid_sources": {
+    "statnett": "Statnett, ζωντανά",
+    "rte": "RTE, ζωντανά",
+    "energy_charts": "Energy-Charts, καθυστέρηση 1-5 ώρες"
+  },
+  "device": "Ηλεκτρικό σύστημα: {country}",
+  "card": {
+    "wind": "Αιολική",
+    "hydro": "Υδροηλεκτρική",
+    "nuclear": "Πυρηνική",
+    "other": "ΣΗΘ, ηλιακή και άλλα",
+    "other_plain": "Άλλα",
+    "solar_nat": "Ηλιακή",
+    "fossil": "Ορυκτή",
+    "thermal": "Θερμοηλεκτρική",
+    "share": "της παραγωγής",
+    "solar": "Ηλιακά",
+    "home": "Σπίτι",
+    "car": "Αυτοκίνητο",
+    "battery": "Μπαταρία",
+    "buys": "Αγορά",
+    "sells": "Πώληση",
+    "charging": "Φόρτιση",
+    "price": "Τιμή χονδρικής",
+    "weather": "Έξω",
+    "mix": "Μείγμα ενέργειας τώρα",
+    "production": "παραγωγή",
+    "consumption": "κατανάλωση",
+    "export": "εξαγωγή",
+    "import": "εισαγωγή",
+    "net_export": "καθαρή εξαγωγή",
+    "fossil_free": " χωρίς ορυκτά καύσιμα",
+    "wind_share": " αιολική",
+    "borders": "Διασυνδέσεις",
+    "system": "Ηλεκτρικό σύστημα τώρα: {country}",
+    "load_error": "Δεν ήταν δυνατή η φόρτωση του {url}: {error}. Εκτελέστε τη ρύθμιση του Energy Scene ή ορίστε \"image:\"."
+  }
+}

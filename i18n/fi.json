@@ -1,0 +1,205 @@
+{
+  "_comment": "Source for scripts/gen_i18n.py. Edit here, then run: uv run --with babel python scripts/gen_i18n.py",
+  "integration": {
+    "config": {
+      "abort": {
+        "already_configured": "Jo määritetty. Piirrä kohtaus uudelleen valitsemalla Määritä uudelleen.",
+        "reconfigure_successful": "Kohtaus päivitetty."
+      },
+      "progress": {
+        "generate": "Piirretään talosi: haetaan satelliitti- ja Street View -kuvat, maalataan päiväkohtaus, valaistaan se uudelleen hämärään ja yöhön sekä paikannetaan katto, auto, tuulivoimalat, savupiiput ja vesi. Tämä kestää 1-3 minuuttia."
+      },
+      "step": {
+        "user": {
+          "title": "Energy Scene",
+          "description": "Google-avaimeen tarvitaan Maps Static, Street View Static ja Geocoding API -rajapinnat. Gemini voi käyttää samaa avainta, jos Gemini API on otettu käyttöön.",
+          "data": {
+            "google_api_key": "Google Maps API -avain",
+            "image_provider": "Kuvageneraattori",
+            "image_api_key": "Kuvageneraattorin API-avain (tyhjä = Google-avain)",
+            "image_model": "Malli (tyhjä = oletus)"
+          }
+        },
+        "location": {
+          "title": "Talosi",
+          "description": "Aseta neula talosi kohdalle. Osoite korvaa neulan.",
+          "data": {
+            "location": "Talon sijainti",
+            "address": "Osoite (valinnainen)",
+            "heading": "Street View -suunta asteina (tyhjä = kohti taloa)",
+            "extra_prompt": "Lisätoiveita piirrokseen",
+            "grid_country": "Näytettävä sähköjärjestelmä (tuotanto, kulutus ja rajayhteydet)"
+          }
+        },
+        "entities": {
+          "title": "Mitä talossa näytetään",
+          "description": "Kaikki kohdat ovat valinnaisia. Ne ohjaavat ruutuja ja animoituja virtauksia, kun kortilla ei ole omaa asettelua.",
+          "data": {
+            "solar_power": "Aurinkoteho",
+            "grid_power": "Verkkoteho (+ tuonti / - vienti)",
+            "battery_power": "Akkuteho (+ lataus / - purku)",
+            "battery_soc": "Akun varaus",
+            "ev_power": "Sähköauton latausteho",
+            "house_power": "Talon kulutus",
+            "spot_price": "Pörssisähkön hinta",
+            "outdoor_temperature": "Ulkolämpötila (anturi tai sää)",
+            "wind_speed": "Paikallinen tuulen nopeus (pyörittää tuulivoimaloita)",
+            "regenerate": "Piirrä uusi kohtaus"
+          }
+        },
+        "preview": {
+          "title": "Kohtauksesi",
+          "description": "**Päivä**\n\n![day]({day})\n\n**Hämärä**\n\n![dusk]({dusk})\n\n**Yö**\n\n![night]({night})\n\nLöytyi: {features}\n\nVaroitukset: {warnings}",
+          "data": {
+            "action": "Mitä seuraavaksi?",
+            "extra_prompt": "Lisätoiveita (käytetään uudelleen piirrettäessä)"
+          }
+        },
+        "failed": {
+          "title": "Piirtäminen epäonnistui",
+          "description": "{error}",
+          "data": {
+            "action": "Mitä seuraavaksi?"
+          }
+        }
+      }
+    },
+    "selector": {
+      "provider": {
+        "options": {
+          "gemini": "Google Gemini",
+          "openai": "OpenAI",
+          "none": "Ei mitään (vain valokuvat)"
+        }
+      },
+      "preview_action": {
+        "options": {
+          "accept": "Käytä tätä kohtausta",
+          "redraw": "Piirrä uudelleen",
+          "change_location": "Vaihda sijaintia"
+        }
+      },
+      "failed_action": {
+        "options": {
+          "retry": "Yritä uudelleen",
+          "edit_settings": "Muokkaa asetuksia"
+        }
+      }
+    },
+    "entity": {
+      "sensor": {
+        "production": {
+          "name": "Tuotanto"
+        },
+        "consumption": {
+          "name": "Kulutus"
+        },
+        "hydro": {
+          "name": "Vesivoima"
+        },
+        "wind": {
+          "name": "Tuulivoima"
+        },
+        "nuclear": {
+          "name": "Ydinvoima"
+        },
+        "thermal": {
+          "name": "Lämpövoima"
+        },
+        "other": {
+          "name": "Muu tuotanto"
+        },
+        "import": {
+          "name": "Tuonti"
+        },
+        "export": {
+          "name": "Vienti"
+        },
+        "net_export": {
+          "name": "Nettovienti"
+        },
+        "wind_share": {
+          "name": "Tuulivoiman osuus"
+        },
+        "fossil_free_share": {
+          "name": "Fossiilivapaa osuus"
+        },
+        "solar": {
+          "name": "Aurinkovoima"
+        },
+        "fossil": {
+          "name": "Fossiilinen voima"
+        },
+        "exchange": {
+          "name": "Vaihto {country}"
+        }
+      }
+    },
+    "services": {
+      "generate_scene": {
+        "name": "Luo kohtaus",
+        "description": "Piirrä kohtaus uudelleen (päivä, hämärä, yö ja kohteet) ja aktivoi se.",
+        "fields": {
+          "latitude": {
+            "name": "Leveysaste",
+            "description": "Oletuksena määritetty talo."
+          },
+          "longitude": {
+            "name": "Pituusaste",
+            "description": "Oletuksena määritetty talo."
+          },
+          "address": {
+            "name": "Osoite",
+            "description": "Muunnetaan koordinaateiksi osoitteen perusteella."
+          },
+          "heading": {
+            "name": "Suunta",
+            "description": "Street View -suunta asteina."
+          },
+          "extra_prompt": {
+            "name": "Lisäohje",
+            "description": "Lisäohjeet."
+          }
+        }
+      }
+    }
+  },
+  "grid_none": "Ei mitään",
+  "grid_sources": {
+    "statnett": "Statnett, reaaliaikainen",
+    "rte": "RTE, reaaliaikainen",
+    "energy_charts": "Energy-Charts, 1-5 h viive"
+  },
+  "device": "Sähköjärjestelmä: {country}",
+  "card": {
+    "wind": "Tuulivoima",
+    "hydro": "Vesivoima",
+    "nuclear": "Ydinvoima",
+    "other": "Yhteistuotanto, aurinko ja muu",
+    "other_plain": "Muu",
+    "solar_nat": "Aurinkovoima",
+    "fossil": "Fossiilinen",
+    "thermal": "Lämpövoima",
+    "share": "tuotannosta",
+    "solar": "Aurinkopaneelit",
+    "home": "Koti",
+    "car": "Auto",
+    "battery": "Akku",
+    "buys": "Ostaa",
+    "sells": "Myy",
+    "charging": "Lataa",
+    "price": "Pörssisähkön hinta",
+    "weather": "Ulkona",
+    "mix": "Energiantuotanto nyt",
+    "production": "tuotanto",
+    "consumption": "kulutus",
+    "export": "vienti",
+    "import": "tuonti",
+    "net_export": "nettovienti",
+    "fossil_free": " fossiilivapaa",
+    "wind_share": " tuulta",
+    "borders": "Rajayhteydet",
+    "system": "Sähköjärjestelmä nyt: {country}",
+    "load_error": "Kohteen {url} lataus epäonnistui: {error}. Suorita Energy Scenen asennus tai aseta \"image:\"."
+  }
+}

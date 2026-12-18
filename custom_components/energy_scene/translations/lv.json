@@ -1,0 +1,197 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Jau konfigurēts. Lai no jauna uzzīmētu ainu, izmantojiet Konfigurēt atkārtoti.",
+      "reconfigure_successful": "Aina atjaunināta."
+    },
+    "progress": {
+      "generate": "Zīmējam jūsu māju: iegūstam satelīta un Street View attēlus, nokrāsojam dienas ainu, pārveidojam to krēslai un naktij un atrodam jumtu, automašīnu, vēja turbīnas, skursteņus un ūdeni. Tas prasa 1-3 minūtes."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Google atslēgai nepieciešamas API: Maps Static, Street View Static un Geocoding. Gemini var izmantot to pašu atslēgu, ja Gemini API ir iespējots.",
+        "data": {
+          "google_api_key": "Google Maps API atslēga",
+          "image_provider": "Attēlu ģenerators",
+          "image_api_key": "Attēlu ģeneratora API atslēga (tukšs = Google atslēga)",
+          "image_model": "Modelis (tukšs = noklusējums)"
+        }
+      },
+      "location": {
+        "title": "Jūsu māja",
+        "description": "Novietojiet adatu uz savas mājas. Adrese aizstāj adatu.",
+        "data": {
+          "location": "Mājas atrašanās vieta",
+          "address": "Adrese (neobligāti)",
+          "heading": "Street View virziens grādos (tukšs = uz māju)",
+          "extra_prompt": "Papildu vēlmes zīmējumam",
+          "grid_country": "Enerģijas sistēma, ko rādīt (ražošana, patēriņš un pārrobežu plūsmas)"
+        }
+      },
+      "entities": {
+        "title": "Kas jārāda uz mājas",
+        "description": "Viss ir neobligāts. Šie iestatījumi vada kastes un animētās plūsmas, ja kartei nav manuāla izkārtojuma.",
+        "data": {
+          "solar_power": "Saules enerģija",
+          "grid_power": "Tīkla jauda (+ imports / - eksports)",
+          "battery_power": "Akumulatora jauda (+ uzlāde / - izlāde)",
+          "battery_soc": "Akumulatora līmenis",
+          "ev_power": "Elektroauto uzlādes jauda",
+          "house_power": "Mājas patēriņš",
+          "spot_price": "Spot cena",
+          "outdoor_temperature": "Āra temperatūra (sensors vai laikapstākļi)",
+          "wind_speed": "Vietējais vēja ātrums (griež turbīnas)",
+          "regenerate": "Zīmēt jaunu ainu"
+        }
+      },
+      "preview": {
+        "title": "Jūsu aina",
+        "description": "**Diena**\n\n![diena]({day})\n\n**Krēsla**\n\n![krēsla]({dusk})\n\n**Nakts**\n\n![nakts]({night})\n\nAtrasts: {features}\n\nBrīdinājumi: {warnings}",
+        "data": {
+          "action": "Ko darīt tālāk?",
+          "extra_prompt": "Papildu vēlmes (izmanto, zīmējot no jauna)"
+        }
+      },
+      "failed": {
+        "title": "Zīmēšana neizdevās",
+        "description": "{error}",
+        "data": {
+          "action": "Ko darīt tālāk?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Nav (tikai fotogrāfijas)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Izmantot šo ainu",
+        "redraw": "Zīmēt vēlreiz",
+        "change_location": "Mainīt atrašanās vietu"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Mēģināt vēlreiz",
+        "edit_settings": "Rediģēt iestatījumus"
+      }
+    },
+    "grid_country": {
+      "options": {
+        "none": "Nav",
+        "at": "Austrija (Energy-Charts, 1-5 h kavējums)",
+        "be": "Beļģija (Energy-Charts, 1-5 h kavējums)",
+        "bg": "Bulgārija (Energy-Charts, 1-5 h kavējums)",
+        "hr": "Horvātija (Energy-Charts, 1-5 h kavējums)",
+        "cz": "Čehija (Energy-Charts, 1-5 h kavējums)",
+        "dk": "Dānija (Statnett, reāllaikā)",
+        "ee": "Igaunija (Statnett, reāllaikā)",
+        "fi": "Somija (Statnett, reāllaikā)",
+        "fr": "Francija (RTE, reāllaikā)",
+        "de": "Vācija (Energy-Charts, 1-5 h kavējums)",
+        "gb": "Apvienotā Karaliste (Energy-Charts, 1-5 h kavējums)",
+        "gr": "Grieķija (Energy-Charts, 1-5 h kavējums)",
+        "hu": "Ungārija (Energy-Charts, 1-5 h kavējums)",
+        "ie": "Īrija (Energy-Charts, 1-5 h kavējums)",
+        "it": "Itālija (Energy-Charts, 1-5 h kavējums)",
+        "lv": "Latvija (Statnett, reāllaikā)",
+        "lt": "Lietuva (Statnett, reāllaikā)",
+        "lu": "Luksemburga (Energy-Charts, 1-5 h kavējums)",
+        "nl": "Nīderlande (Energy-Charts, 1-5 h kavējums)",
+        "no": "Norvēģija (Statnett, reāllaikā)",
+        "pl": "Polija (Energy-Charts, 1-5 h kavējums)",
+        "pt": "Portugāle (Energy-Charts, 1-5 h kavējums)",
+        "ro": "Rumānija (Energy-Charts, 1-5 h kavējums)",
+        "sk": "Slovākija (Energy-Charts, 1-5 h kavējums)",
+        "si": "Slovēnija (Energy-Charts, 1-5 h kavējums)",
+        "es": "Spānija (Energy-Charts, 1-5 h kavējums)",
+        "se": "Zviedrija (Statnett, reāllaikā)",
+        "ch": "Šveice (Energy-Charts, 1-5 h kavējums)"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Ražošana"
+      },
+      "consumption": {
+        "name": "Patēriņš"
+      },
+      "hydro": {
+        "name": "Hidroenerģija"
+      },
+      "wind": {
+        "name": "Vēja enerģija"
+      },
+      "nuclear": {
+        "name": "Kodolenerģija"
+      },
+      "thermal": {
+        "name": "Siltumenerģija"
+      },
+      "other": {
+        "name": "Cita ražošana"
+      },
+      "import": {
+        "name": "Imports"
+      },
+      "export": {
+        "name": "Eksports"
+      },
+      "net_export": {
+        "name": "Neto eksports"
+      },
+      "wind_share": {
+        "name": "Vēja daļa"
+      },
+      "fossil_free_share": {
+        "name": "Bezfosilā daļa"
+      },
+      "solar": {
+        "name": "Saules enerģija"
+      },
+      "fossil": {
+        "name": "Fosilā enerģija"
+      },
+      "exchange": {
+        "name": "Apmaiņa {country}"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Ģenerēt ainu",
+      "description": "No jauna uzzīmēt ainu (diena, krēsla, nakts + detaļas) un to aktivizēt.",
+      "fields": {
+        "latitude": {
+          "name": "Platuma grāds",
+          "description": "Pēc noklusējuma konfigurētā māja."
+        },
+        "longitude": {
+          "name": "Garuma grāds",
+          "description": "Pēc noklusējuma konfigurētā māja."
+        },
+        "address": {
+          "name": "Adrese",
+          "description": "Tiek ģeokodēta platuma un garuma vietā."
+        },
+        "heading": {
+          "name": "Virziens",
+          "description": "Street View virziens grādos."
+        },
+        "extra_prompt": {
+          "name": "Papildu uzvedne",
+          "description": "Papildu norādījumi."
+        }
+      }
+    }
+  }
+}
