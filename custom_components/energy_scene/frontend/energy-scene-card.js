@@ -3,27 +3,46 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-const VERSION = "0.2.0";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.0";
+import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.0";
+
+const VERSION = "0.3.0";
+const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 class EnergySceneCard extends HTMLElement {
-  static getStubConfig() {
-    return {
-      image: "/local/energy_scene/scene.png",
-      nodes: [{ id: "home", title: "Home", x: 10, y: 60, rows: [] }],
-      flows: [],
-    };
-  }
+  static getStubConfig() { return {}; }
 
   setConfig(config) {
-    if (!config.image) throw new Error("image is required");
-    this._config = JSON.parse(JSON.stringify({ nodes: [], flows: [], ...config }));
+    this._config = JSON.parse(JSON.stringify(config || {}));
     this._ratio = config.aspect_ratio || 16 / 9;
     this._picked = [];
     this._flowState = {};
+    this._built = false;
+    this._manifest = null;
+    this._ambient = this._ambient || new Ambient(this);
+    const sceneUrl = config.scene || (config.image || config.images ? null : DEFAULT_SCENE);
+    if (sceneUrl) this._loadScene(sceneUrl);
+    else this._manifest = {};
+    if (this._hass) { this._build(); this._update(); }
+  }
+
+  async _loadScene(url) {
+    try {
+      const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const m = await r.json();
+      const base = url.slice(0, url.lastIndexOf("/") + 1);
+      // image urls in scene.json may be relative to the manifest
+      m.images = Object.fromEntries(Object.entries(m.images || {}).map(([k, v]) =>
+        [k, /^(\/|https?:|data:)/.test(v) ? v : base + v.replace(/^\.\//, "")]));
+      this._manifest = m;
+    } catch (err) {
+      this._manifest = { error: `Could not load ${url}: ${err.message}. Run the Energy Scene setup or set "image:".` };
+    }
     this._built = false;
     if (this._hass) { this._build(); this._update(); }
   }
@@ -32,6 +51,31 @@ class EnergySceneCard extends HTMLElement {
     this._hass = hass;
     if (!this._built) this._build();
     this._update();
+  }
+
+  /** Images, nodes and flows after merging card config with scene.json. */
+  _compose() {
+    const c = this._config, m0 = this._manifest || {};
+    // card config may add or override the entity mapping from scene.json
+    const m = { ...m0, entities: { ...(m0.entities || {}), ...(c.entities || {}) }, grid: { ...(m0.grid || {}), ...(c.grid || {}) } };
+    const f = m.features || {};
+    const images = c.images || (c.image ? { day: c.image } : m.images || {});
+    const has = (e) => !!this._hass?.states?.[e];
+    const lang = this._hass?.locale?.language || this._hass?.language || "en";
+    const auto = c.nodes || c.flows ? { nodes: [], flows: [] } : autoLayout(m, lang, has);
+    const nodes = [...(c.nodes || auto.nodes), ...(c.extra_nodes || [])].map((n) => ({ ...n, anchor: n.anchor ? resolveRef(n.anchor, f) : null }));
+    const flows = [...(c.flows || auto.flows), ...(c.extra_flows || [])].map((fl) => ({
+      ...fl, path: (fl.path || []).map((p) => resolveRef(p, f)).filter(Boolean) }));
+    const amb = c.ambient === false ? null : { ...(c.ambient || {}) };
+    if (amb) {
+      const e = m.entities || {}, g = m.grid || {};
+      amb.wind_entity ??= e.wind_speed || g.wind;
+      if (amb.weather_entity === undefined) {
+        amb.weather_entity = e.outdoor_temperature?.startsWith("weather.") ? e.outdoor_temperature
+          : Object.keys(this._hass?.states || {}).find((k) => k.startsWith("weather."));
+      }
+    }
+    return { images, nodes, flows, features: f, ambient: amb };
   }
 
   getCardSize() { return 9; }
@@ -56,7 +100,10 @@ class EnergySceneCard extends HTMLElement {
 
   /** returns [value, unit] for display */
   _fmt(st, o = {}) {
-    if (o.attribute && st.s) return [String(st.s.attributes[o.attribute] ?? "—"), o.unit ?? ""];
+    if (o.attribute && st.s) {
+      const a = st.s.attributes[o.attribute];
+      return [typeof a === "number" ? this._num(a, o.decimals ?? 1) : String(a ?? "—"), o.unit ?? ""];
+    }
     if (isNaN(st.value)) return [st.s && this._hass.formatEntityState ? this._hass.formatEntityState(st.s) : st.raw, ""];
     if (POWER[st.unit] && o.unit === undefined && !o.raw) {
       const w = st.value * POWER[st.unit], a = Math.abs(w);
@@ -87,7 +134,7 @@ class EnergySceneCard extends HTMLElement {
     return d;
   }
 
-  _node(id) { return this._config.nodes.find((n) => n.id === id); }
+  _node(id) { return (this._nodes || []).find((n) => n.id === id); }
   _anchor(n) { return n.anchor ? n.anchor : null; }
 
   _flowPoints(f) {
@@ -100,17 +147,28 @@ class EnergySceneCard extends HTMLElement {
 
   /* ---------------- build ---------------- */
   _build() {
-    if (!this._config || !this._hass) return;
+    if (!this._config || !this._hass || !this._manifest) return;
     this._built = true;
     const c = this._config;
-    const [w, h] = this._vb();
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
+    if (this._manifest.error) {
+      root.innerHTML = `<style>${STYLE}</style><ha-card><div class="err">${esc(this._manifest.error)}</div></ha-card>`;
+      return;
+    }
+    const comp = this._compose();
+    this._nodes = comp.nodes;
+    this._flows = comp.flows;
+    const [w, h] = this._vb();
     root.innerHTML = `
-      <style>${STYLE}</style>
+      <style>${STYLE}${AMBIENT_CSS}</style>
       <ha-card class="${c.card_style === "flat" ? "flat" : ""}">
         <div class="scene" style="aspect-ratio:${this._ratio}">
-          <img src="${esc(c.image)}" alt="">
-          <svg class="fx" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          <div class="stack"></div>
+          <svg class="fx amb" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+            <defs>${AMBIENT_DEFS}</defs><g class="ambient"></g>
+          </svg>
+          <div class="ambient-overlay"></div>
+          <svg class="fx flows" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
             <defs>
               <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -124,17 +182,21 @@ class EnergySceneCard extends HTMLElement {
             <pre></pre><button data-a="copy">Copy</button><button data-a="clear">Clear path</button></div>` : ""}
         </div>
       </ha-card>`;
-    const img = root.querySelector("img");
+    const img = comp.ambient
+      ? this._ambient.build({ svg: root.querySelector(".ambient"), overlay: root.querySelector(".ambient-overlay"),
+          stack: root.querySelector(".stack"), features: comp.features, images: comp.images, config: comp.ambient })
+      : Object.assign(root.querySelector(".stack").appendChild(document.createElement("img")), { src: comp.images.day || "" });
+    if (!comp.ambient) this._ambient.stack = null;
     img.addEventListener("load", () => {
       if (c.aspect_ratio || !img.naturalWidth) return;
       const r = img.naturalWidth / img.naturalHeight;
       if (Math.abs(r - this._ratio) > 0.01) { this._ratio = r; this._build(); this._update(); }
     });
 
-    const svg = root.querySelector("svg");
+    const svg = root.querySelector("svg.flows");
     const wires = svg.querySelector(".wires"), dotsL = svg.querySelector(".dots"), anchors = svg.querySelector(".anchors");
     this._flowState = {};
-    c.flows.forEach((f, i) => {
+    this._flows.forEach((f, i) => {
       const pts = this._flowPoints(f);
       if (pts.length < 2) return;
       const color = f.color || "#ffca28";
@@ -157,20 +219,23 @@ class EnergySceneCard extends HTMLElement {
     });
 
     const nodesEl = root.querySelector(".nodes");
-    c.nodes.forEach((n, i) => {
+    const docks = {};
+    const dockFor = (name) => docks[name] ||= nodesEl.appendChild(Object.assign(document.createElement("div"), { className: `dock ${name}` }));
+    this._nodes.forEach((n, i) => {
       const el = document.createElement("div");
       const style = n.style || "box";
       const low = n.priority ? n.priority === "low" : style === "pie" || style === "stats";
       el.className = `node ${style}${low ? " low" : ""}`;
       el.style.left = `${n.x}%`;
       el.style.top = `${n.y}%`;
+      if (n.dock) el.classList.add("docked");
       if (n.right != null) { el.style.left = "auto"; el.style.right = `${n.right}%`; }
       if (n.bottom != null) { el.style.top = "auto"; el.style.bottom = `${n.bottom}%`; }
       if (n.width) el.style.width = `${n.width}%`;
       const color = n.color || "#ffca28";
       el.style.setProperty("--c", color);
       el.innerHTML = this._nodeHtml(n, style);
-      if (n.anchor) {
+      if (n.anchor && n.anchor_dot !== false) {
         const a = document.createElementNS(SVGNS, "g");
         const [ax, ay] = this._pt(n.anchor);
         a.innerHTML = `<circle cx="${ax}" cy="${ay}" r="7" fill="${color}" opacity=".35" class="pulse"/>
@@ -188,8 +253,8 @@ class EnergySceneCard extends HTMLElement {
           this.dispatchEvent(e);
         });
       }
-      if (c.edit_mode) this._makeDraggable(el, n);
-      nodesEl.appendChild(el);
+      if (c.edit_mode && !n.dock) this._makeDraggable(el, n);
+      (n.dock ? dockFor(n.dock) : nodesEl).appendChild(el);
       n._el = el;
     });
 
@@ -202,6 +267,10 @@ class EnergySceneCard extends HTMLElement {
 
   _nodeHtml(n, style) {
     const title = n.title ? `<div class="title"><span class="led"></span>${esc(n.title)}</div>` : "";
+    if (style === "border") {
+      return `<span class="flag">${FLAGS[n.country] || ""}</span><span class="bname">${esc(n.title || n.country)}</span>
+        <span class="arrow"></span><span class="v"></span><span class="u"></span>`;
+    }
     if (style === "pie") {
       return `${title}<div class="pie-wrap"><svg class="pie-svg" viewBox="-50 -50 100 100"></svg>
         <div class="legend">${(n.segments || []).map((s) =>
@@ -232,7 +301,7 @@ class EnergySceneCard extends HTMLElement {
     if (!sr.width) return;
     const layer = root.querySelector(".leaders");
     layer.innerHTML = "";
-    this._config.nodes.forEach((n) => {
+    (this._nodes || []).forEach((n) => {
       if (!n.anchor || !n._el || n.leader === false) return;
       const r = n._el.getBoundingClientRect();
       const box = [(r.left - sr.left) / sr.width * 100, (r.top - sr.top) / sr.height * 100,
@@ -249,18 +318,33 @@ class EnergySceneCard extends HTMLElement {
 
   /* ---------------- live update ---------------- */
   _update() {
-    if (!this._built || !this._hass) return;
-    const c = this._config;
-    c.nodes.forEach((n) => {
+    if (!this._built || !this._hass || !this._nodes) return;
+    this._ambient.update(this._hass);
+    this._nodes.forEach((n) => {
       const el = n._el; if (!el) return;
       const style = n.style || "box";
       if (style === "pie") return this._updatePie(n);
+      if (style === "border") {
+        const st = this._state(n.entity);
+        const w = Math.abs(st.value) * (POWER[st.unit] || 1);
+        const [v, u] = this._fmt({ ...st, value: Math.abs(st.value) },
+          { power_unit: n.power_unit || (w >= 1e9 ? "GW" : "MW"), decimals: n.decimals ?? (w >= 1e9 ? 1 : 0) });
+        el.querySelector(".v").textContent = v;
+        el.querySelector(".u").textContent = u;
+        const exp = st.value > 0.5, imp = st.value < -0.5;
+        el.classList.toggle("exp", exp); el.classList.toggle("imp", imp);
+        el.querySelector(".arrow").textContent = exp ? "→" : imp ? "←" : "·";
+        el.title = exp ? "Export" : imp ? "Import" : "";
+        return;
+      }
       if (style === "stats") {
         el.querySelectorAll(".stat").forEach((s, i) => {
           const it = n.items[i];
           const [v, u] = this._fmt(this._state(it.entity), it);
           s.querySelector(".v").textContent = v;
           s.querySelector(".u").textContent = u;
+          const neg = this._state(it.entity).value < 0;
+          s.querySelector(".big").style.color = (neg && it.negative_color) || it.color || "";
         });
         el.querySelectorAll(".fv").forEach((s, i) => {
           const f = n.footer[i];
@@ -294,7 +378,7 @@ class EnergySceneCard extends HTMLElement {
         v.style.color = (rs.value < 0 && r.negative_color) || r.value_color || "";
       });
     });
-    c.flows.forEach((f, i) => this._updateFlow(f, i));
+    this._flows.forEach((f, i) => this._updateFlow(f, i));
   }
 
   _updatePie(n) {
@@ -340,11 +424,13 @@ class EnergySceneCard extends HTMLElement {
     const dur = dmax - (dmax - dmin) * (q / 10);
     fs.g.style.setProperty("--dur", `${(dur / 3).toFixed(2)}s`);
     fs.g.classList.toggle("rev", rev);
+    if (f.colors) fs.g.querySelectorAll(".wire, .wire-glow").forEach((p) =>
+      p.setAttribute("stroke", rev ? f.colors.negative : f.colors.positive));
     fs.dots.innerHTML = "";
     if (!active || f.dots === 0) return;
     const count = f.dots ?? 3;
     const r = (f.dot_size ?? 4) * (0.85 + 0.5 * (q / 10));
-    const color = f.dot_color || f.color || "#ffca28";
+    const color = f.colors ? (rev ? f.colors.negative : f.colors.positive) : f.dot_color || f.color || "#ffca28";
     for (let k = 0; k < count; k++) {
       const g = document.createElementNS(SVGNS, "g");
       g.innerHTML = `
@@ -368,9 +454,9 @@ class EnergySceneCard extends HTMLElement {
     const pre = root.querySelector(".editor pre");
     const preview = document.createElementNS(SVGNS, "path");
     preview.setAttribute("class", "preview");
-    root.querySelector("svg").appendChild(preview);
+    root.querySelector("svg.flows").appendChild(preview);
     this._renderEditor = () => {
-      const moved = this._config.nodes.filter((n) => n._moved)
+      const moved = this._nodes.filter((n) => n._moved)
         .map((n) => `# ${n.id || n.title}: x: ${n.x}, y: ${n.y}${n.anchor ? `, anchor: [${n.anchor}]` : ""}`).join("\n");
       pre.textContent = (this._picked.length ? `path: [${this._picked.map((p) => `[${p}]`).join(", ")}]` : "click the image to draw a flow path") + (moved ? "\n" + moved : "");
       preview.setAttribute("d", this._picked.length > 1 ? this._pathD(this._picked) : "");
@@ -426,7 +512,7 @@ const STYLE = `
   ha-card { overflow: hidden; border-radius: var(--ha-card-border-radius, 12px); }
   .scene { position: relative; width: 100%; container-type: inline-size; user-select: none;
            font-family: Inter, "SF Pro Text", Roboto, system-ui, sans-serif; }
-  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .err { padding: 16px; color: var(--error-color, #db4437); }
   svg.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
   .wire, .wire-base, .wire-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .8s; }
   .wire { opacity: .95; }
@@ -462,7 +548,23 @@ const STYLE = `
   .row ha-icon { --mdc-icon-size: 1.05em; display: flex; }
   .row .val { font-weight: 700; text-align: right; padding-left: 1em; font-variant-numeric: tabular-nums; }
 
+  .node.border { display: flex; align-items: center; gap: .45em; padding: .35cqw .6cqw; min-width: 0;
+                 border-radius: 99px; font-size: max(9px, .72cqw); white-space: nowrap; }
+  .node.border .flag { display: inline-flex; width: 1.6em; height: 1.1em; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
+  .node.border .flag svg { width: 100%; height: 100%; }
+  .node.border .bname { color: var(--box-sub); font-weight: 600; }
+  .node.border .arrow { font-weight: 800; }
+  .node.border .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .node.border .u { color: var(--box-sub); font-size: .85em; }
+  .node.border.exp .arrow, .node.border.exp .v { color: #81c784; }
+  .node.border.imp .arrow, .node.border.imp .v { color: #ef5350; }
   .node.panel { padding: .7cqw 1cqw; }
+  .dock { position: absolute; display: flex; gap: .8cqw; align-items: flex-end; pointer-events: none; }
+  .dock.top-right { top: 2.5%; right: 1.5%; align-items: flex-start; }
+  .dock.bottom-right { bottom: 2.5%; right: 1.5%; }
+  .dock.bottom-left { bottom: 2.5%; left: 1.5%; }
+  .dock.top-left { top: 2.5%; left: 1.5%; align-items: flex-start; }
+  .node.docked { position: relative; left: auto !important; top: auto !important; }
   .node.panel .big { font-size: max(16px, 1.45cqw); }
 
   .node.pie, .node.stats { padding: 1.1cqw 1.4cqw 1.2cqw; border-radius: 1cqw; font-size: max(10px, .82cqw);

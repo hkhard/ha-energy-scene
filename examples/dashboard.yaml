@@ -1,50 +1,30 @@
-# Home-only example. For the full Swedish grid layout see examples/demo.html (same schema).
-# Coordinates are % of the image. Turn on edit_mode to click out paths, drag boxes
-# and shift+drag boxes to move their anchor point, then copy the printed values here.
+# 1) Zero config: everything comes from /local/energy_scene/scene.json written during setup.
 type: custom:energy-scene-card
-image: /local/energy_scene/scene.jpg
-edit_mode: false
-nodes:
-  - id: roof
-    title: Solceller
-    entity: sensor.solar_power
-    bar_max: 10000
-    subtitle: av 10 kW
-    color: "#ffca28"
-    x: 7
-    y: 33
-    anchor: [27.5, 48.5]      # on the roof panels; a dotted leader line joins box and anchor
-  - id: house
-    title: Hemma
-    color: "#ffca28"
-    anchor: [42.3, 54.8]      # where the service cable meets the wall
-    leader: false
-    x: 2.5
-    y: 68
-    rows:
-      - {icon: mdi:white-balance-sunny, color: "#ffca28", name: Sol, entity: sensor.solar_power}
-      - {icon: mdi:transmission-tower-import, color: "#64b5f6", name: Köper, entity: sensor.grid_power, value_color: "#ef5350", negative_color: "#66bb6a"}
-      - {icon: mdi:battery-50, color: "#81c784", name: Batteri, entity: sensor.battery_soc, decimals: 0}
-      - {icon: mdi:car-electric, color: "#f48fb1", name: Laddar, entity: sensor.ev_charger_power}
-  - id: car
-    title: Bilen
-    entity: sensor.ev_charger_power
-    subtitle: laddar hemma
-    color: "#f48fb1"
-    x: 32
-    y: 86
-    anchor: [44.5, 79]
-  - id: price
-    style: panel
-    title: Spotpris SE3
-    entity: sensor.nordpool_kwh_se3_sek_3_10_025
-    unit: kr/kWh
-    decimals: 2
-    color: "#ffca28"
-    right: 1.5
-    y: 2.5
-flows:
-  # grid: positive = import (dots flow towards the house), negative = export (reverse)
-  - {entity: sensor.grid_power, color: "#ef5350", max: 11000, path: [[58.8, 39], [50, 48.5]], to: house}
-  - {entity: sensor.solar_power, color: "#ffca28", max: 10000, from: roof, path: [[35, 52]], to: house}
-  - {entity: sensor.ev_charger_power, color: "#f48fb1", max: 11000, from: house, path: [[44.3, 62], [45.6, 70]], to: car}
+
+# 2) Automatic layout plus your own additions (anchors/paths can use detected feature names):
+# type: custom:energy-scene-card
+# entities:
+#   battery_power: sensor.battery_power
+#   battery_soc: sensor.battery_soc
+# ambient:
+#   weather_entity: weather.forecast_home
+#   light_entity: sensor.solar_power
+#   light_max: 10000
+# extra_nodes:
+#   - {id: heatpump, title: Värmepump, entity: sensor.heatpump_power, color: "#4dd0e1", x: 6, y: 30, anchor: house}
+# extra_flows:
+#   - {entity: sensor.heatpump_power, color: "#4dd0e1", path: [grid_entry, house], max: 3000}
+
+# 3) Fully manual layout (replaces the automatic one). Use edit_mode: true to find coordinates.
+# type: custom:energy-scene-card
+# edit_mode: false
+# nodes:
+#   - {id: roof, title: Solceller, entity: sensor.solar_power, color: "#ffca28", x: 30, y: 28, anchor: roof_solar}
+#   - {id: car, title: Bilen, entity: sensor.ev_charger_power, color: "#f48fb1", x: 22, y: 70, anchor: car}
+#   - {id: no, style: border, country: NO, title: Norge, entity: sensor.sveriges_elsystem_exchange_norway, x: 0.8, y: 20, anchor: [1.2, 22.3], leader: false}
+#   - {id: price, style: panel, dock: top-right, title: Spotpris, entity: sensor.nordpool_kwh_se3_sek, decimals: 2}
+# flows:
+#   - {entity: sensor.grid_power, path: [house_feed, grid_entry], max: 11000, colors: {positive: "#ef5350", negative: "#66bb6a"}}
+#   - {entity: sensor.solar_power, color: "#ffca28", from: roof, path: [grid_entry], max: 10000}
+#   - {entity: sensor.ev_charger_power, color: "#f48fb1", path: [grid_entry, charger, car], max: 11000}
+#   - {entity: sensor.sveriges_elsystem_exchange_norway, style: powerline, path: [pylons.0, edge_left, [1.2, 22.3]], max: 3000000000, colors: {positive: "#66bb6a", negative: "#ef5350"}}

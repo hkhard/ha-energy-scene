@@ -1,8 +1,10 @@
 <!doctype html>
 <!--
-  Local preview with a mocked `hass` object and live-changing values.
-  Run from the repo root:  python3 -m http.server 8000
-  Open:  http://localhost:8000/examples/demo.html      (add #edit for the layout editor)
+  Local preview of the Energy Scene card with a mocked `hass`.
+  The scene (day/dusk/night images + detected features) was produced by scripts/gen_demo_scene.py,
+  the Sweden numbers are a real Svenska kraftnät / Statnett snapshot (examples/svk-snapshot.json).
+  Run from the repo root:  python3 -m http.server 8000  ->  http://localhost:8000/examples/demo.html
+  URL options: #edit (layout editor), ?elev=-10&weather=snowy&wind=12 (initial controls)
 -->
 <html>
 <head>
@@ -11,11 +13,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="module" src="https://cdn.jsdelivr.net/npm/iconify-icon@2/dist/iconify-icon.min.js"></script>
   <style>
-    body { background: #111316; margin: 0; padding: 24px; }
+    body { background: #111316; margin: 0; padding: 20px; color: #cfd8e3; font: 13px Inter, system-ui, sans-serif; }
     #c { max-width: 1600px; margin: auto; }
+    .controls { max-width: 1600px; margin: 0 auto 12px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+    .controls label { display: flex; gap: 8px; align-items: center; }
+    .controls output { min-width: 3.5em; color: #fff; font-weight: 600; }
   </style>
 </head>
 <body>
+<div class="controls">
+  <label>Sun elevation <input id="elev" type="range" min="-16" max="40" step="0.5" value="30"><output id="elevv"></output></label>
+  <label>Weather <select id="weather">
+    <option>sunny</option><option>partlycloudy</option><option>cloudy</option><option>snowy</option><option>rainy</option><option>fog</option>
+  </select></label>
+  <label>Wind m/s <input id="wind" type="range" min="0" max="20" step="0.5" value="7"><output id="windv"></output></label>
+  <label><input id="sim" type="checkbox" checked> simulate changing flows</label>
+  <span id="src"></span>
+</div>
 <div id="c"></div>
 <script>
   // Minimal <ha-icon> stand-in so mdi icons render outside Home Assistant.
@@ -28,95 +42,73 @@
     }
   });
 </script>
-<script src="../custom_components/energy_scene/frontend/energy-scene-card.js"></script>
-<script>
-const SOURCES = ["sensor.se_hydro", "sensor.se_wind", "sensor.se_nuclear", "sensor.se_other"];
-const config = {
-  image: "demo-scene.jpg",
-  edit_mode: location.hash === "#edit",
-  nodes: [
-    { id: "wind", title: "Vindkraft", entity: "sensor.se_wind", share_of: SOURCES, subtitle: "av produktionen",
-      color: "#26c6da", x: 29.5, y: 2.5, anchor: [28.1, 15.4] },
-    { id: "hydro", title: "Vattenkraft", entity: "sensor.se_hydro", share_of: SOURCES, subtitle: "av produktionen",
-      color: "#448aff", x: 41, y: 2.5, anchor: [44.5, 20] },
-    { id: "heat", title: "Värme, sol & övrigt", entity: "sensor.se_other", share_of: SOURCES, subtitle: "av produktionen",
-      color: "#ff7043", x: 52.5, y: 2.5, anchor: [60, 24.5] },
-    { id: "nuclear", title: "Kärnkraft", entity: "sensor.se_nuclear", share_of: SOURCES, subtitle: "av produktionen",
-      color: "#ab47bc", x: 80, y: 31, anchor: [85.5, 22] },
-    { id: "import", title: "Import ←", entity: "sensor.se_import", power_unit: "GW", subtitle: "Sverige köper in el",
-      color: "#ef5350", x: 66, y: 42, anchor: [73, 33.5] },
-    { id: "price", style: "panel", title: "Spotpris SE3", entity: "sensor.spot", unit: "kr/kWh", decimals: 2,
-      sub_entity: "sensor.spot_avg", sub_prefix: "Medel · snitt ", sub_decimals: 2, sub_unit: "", color: "#ffca28",
-      x: 79.5, y: 2.5 },
-    { id: "weather", style: "panel", title: "Sol", entity: "sensor.temp", decimals: 1,
-      sub_entity: "sensor.wind_speed", sub_decimals: 1, subtitle: "SSO · byar 7", color: "#90caf9",
-      x: 89.5, y: 2.5 },
-    { id: "roof", title: "Solceller", entity: "sensor.home_solar", bar_max: 10000, subtitle: "av 10 kW", color: "#ffca28",
-      x: 7, y: 33, anchor: [27.5, 48.5] },
-    { id: "house", title: "Hemma", color: "#ffca28", anchor: [42.3, 54.8], leader: false, x: 2.5, y: 68, rows: [
-      { icon: "mdi:white-balance-sunny", color: "#ffca28", name: "Sol", entity: "sensor.home_solar" },
-      { icon: "mdi:transmission-tower-import", color: "#64b5f6", name: "Köper", entity: "sensor.home_grid", value_color: "#ef5350", negative_color: "#66bb6a" },
-      { icon: "mdi:battery-50", color: "#81c784", name: "Bilen", entity: "sensor.car_soc", decimals: 0, unit: " %" },
-      { icon: "mdi:car-electric", color: "#f48fb1", name: "Laddar", entity: "sensor.ev_power" } ] },
-    { id: "car", title: "Bilen", entity: "sensor.ev_power", subtitle: "laddar hemma", color: "#f48fb1",
-      x: 32, y: 86, anchor: [44.5, 79] },
-    { id: "mix", style: "pie", title: "Energislag just nu", right: 26.5, bottom: 2.5, segments: [
-      { name: "Vattenkraft", entity: "sensor.se_hydro", color: "#448aff" },
-      { name: "Vindkraft", entity: "sensor.se_wind", color: "#26c6da" },
-      { name: "Kärnkraft", entity: "sensor.se_nuclear", color: "#ab47bc" },
-      { name: "Värme, sol & övrigt", entity: "sensor.se_other", color: "#ff7043" } ] },
-    { id: "system", style: "stats", title: "Sveriges elsystem just nu", right: 1.5, bottom: 2.5, items: [
-      { entity: "sensor.se_production", label: "produktion", decimals: 1 },
-      { entity: "sensor.se_consumption", label: "förbrukning", decimals: 1 },
-      { entity: "sensor.se_import", power_unit: "GW", label: "nettoimport", color: "#ef5350", decimals: 2 } ],
-      footer: [
-        { icon: "mdi:lightning-bolt", color: "#ffca28", entity: "sensor.se_fossil_free", suffix: " fossilfritt", decimals: 0 },
-        { icon: "mdi:wind-turbine", color: "#26c6da", entity: "sensor.se_wind_share", suffix: " vind", decimals: 0 } ] },
-  ],
-  flows: [
-    // national grid: sources feed the transmission lines
-    { entity: "sensor.se_wind", color: "#26c6da", max: 1.2e10, from: "wind", path: [[31, 30], [42, 38.5], [52, 40], [58.8, 37.5]] },
-    { entity: "sensor.se_hydro", color: "#448aff", max: 1.2e10, from: "hydro", path: [[50, 30], [58.8, 37.5]] },
-    { entity: "sensor.se_other", color: "#ff7043", max: 1.2e10, from: "heat", path: [[58.8, 37.5]] },
-    { entity: "sensor.se_nuclear", color: "#ab47bc", max: 1.2e10, from: "nuclear", path: [[91.6, 20.5]] },
-    { entity: "sensor.se_import", color: "#ef5350", style: "powerline", max: 3e9, width: 2.4, dots: 4,
-      path: [[99, 17], [91.6, 20.5], [78, 31], [66, 37.5], [58.8, 39]] },
-    // the house
-    { entity: "sensor.home_grid", color: "#ef5350", max: 11000, path: [[58.8, 39], [50, 48.5]], to: "house" },
-    { entity: "sensor.home_solar", color: "#ffca28", max: 10000, from: "roof", path: [[35, 52]], to: "house" },
-    { entity: "sensor.ev_power", color: "#f48fb1", max: 11000, from: "house", path: [[44.3, 62], [45.6, 70]], to: "car" },
-  ],
-};
+<script type="module">
+import "../custom_components/energy_scene/frontend/energy-scene-card.js";
+
+const svk = await (await fetch("svk-snapshot.json")).json();
+document.getElementById("src").textContent =
+  `Sweden data: Svenska kraftnät/Statnett snapshot ${new Date(svk.measured_at).toLocaleString("sv-SE")}`;
+
+const q = new URLSearchParams(location.search);
+for (const k of ["elev", "weather", "wind"]) if (q.has(k)) document.getElementById(k).value = q.get(k);
+if (q.has("sim")) document.getElementById("sim").checked = q.get("sim") !== "0";
+
+// what the integration writes into scene.json ("grid" = its own sensors, "entities" = chosen in setup)
+const GRID = Object.fromEntries(["production", "consumption", "hydro", "wind", "nuclear", "thermal", "other", "import",
+  "export", "net_export", "wind_share", "fossil_free_share", "exchange_no", "exchange_fi", "exchange_dk", "exchange_de",
+  "exchange_pl", "exchange_lt"].map((k) => [k, `sensor.sveriges_elsystem_${k}`]));
 
 const card = document.createElement("energy-scene-card");
-card.setConfig(config);
+card.setConfig({
+  scene: "scene/scene.json",
+  edit_mode: location.hash === "#edit",
+  grid: GRID,
+  entities: {
+    solar_power: "sensor.solar_power", grid_power: "sensor.grid_power", ev_power: "sensor.ev_power",
+    spot_price: "sensor.spot_price", outdoor_temperature: "weather.home",
+    wind_speed: "sensor.wind_speed",
+  },
+});
 document.getElementById("c").appendChild(card);
 
-const st = (v, u) => ({ state: String(v), attributes: { unit_of_measurement: u } });
+const st = (v, u, attrs = {}) => ({ state: String(v), attributes: { unit_of_measurement: u, ...attrs } });
 let t = 0;
 function tick() {
   t++;
-  const wind = 5.9 + Math.sin(t / 8) * 1.2, hydro = 10.4, nuclear = 5.9, other = 1.59;
-  const prod = wind + hydro + nuclear + other, imp = 0.33 + Math.sin(t / 15) * 0.1;
-  const solar = Math.max(0, 2.4 * Math.sin(t / 12)) * 1000;
-  const ev = (t % 40) < 28 ? 7400 : 0;
-  card.hass = {
-    locale: { language: "sv" },
-    states: {
-      "sensor.se_wind": st(wind, "GW"), "sensor.se_hydro": st(hydro, "GW"),
-      "sensor.se_nuclear": st(nuclear, "GW"), "sensor.se_other": st(other, "GW"),
-      "sensor.se_import": st(imp, "GW"), "sensor.se_production": st(prod, "GW"),
-      "sensor.se_consumption": st(prod + imp, "GW"),
-      "sensor.se_fossil_free": st(93, "%"), "sensor.se_wind_share": st((wind / prod) * 100, "%"),
-      "sensor.spot": st(1.76, "SEK/kWh"), "sensor.spot_avg": st(1.70, "SEK/kWh"),
-      "sensor.temp": st(4.0, "°C"), "sensor.wind_speed": st(3.4, "m/s"),
-      "sensor.home_solar": st(solar, "W"), "sensor.home_grid": st((1200 + ev - solar) / 1000, "kW"),
-      "sensor.car_soc": st(62, "%"), "sensor.ev_power": st(ev, "W"),
-    },
+  const sim = document.getElementById("sim").checked;
+  const elev = +document.getElementById("elev").value;
+  const wind = +document.getElementById("wind").value;
+  const weather = document.getElementById("weather").value;
+  document.getElementById("elevv").textContent = `${elev}°`;
+  document.getElementById("windv").textContent = wind;
+  const wob = (a, p) => (sim ? a * Math.sin(t / p) : 0);
+  const c = { ...svk.countries };
+  if (sim) c.NO = svk.countries.NO * Math.cos(t / 9);          // Norway flips between export and import
+  const exp = Object.values(c).filter((v) => v > 0).reduce((a, b) => a + b, 0);
+  const imp = -Object.values(c).filter((v) => v < 0).reduce((a, b) => a + b, 0);
+  const sunFactor = Math.max(0, Math.sin((elev * Math.PI) / 180)) * ({ sunny: 1, partlycloudy: 0.7 }[weather] ?? 0.25);
+  const solar = 9000 * sunFactor;
+  const ev = (t % 40) < 26 ? 7400 : 0;
+  const states = {
+    "sun.sun": { state: elev > 0 ? "above_horizon" : "below_horizon", attributes: { elevation: elev } },
+    "weather.home": { state: weather, attributes: { temperature: -2.5 + elev / 10 } },
+    "sensor.wind_speed": st(wind, "m/s"),
+    "sensor.solar_power": st(solar, "W"),
+    "sensor.grid_power": st(1300 + ev - solar, "W"),
+    "sensor.ev_power": st(ev, "W"),
+    "sensor.car_battery": st(64, "%"),
+    "sensor.spot_price": st(1.76, "SEK/kWh"),
   };
+  const g = { ...svk, wind: svk.wind + wob(900, 8), export: exp, import: imp, net_export: exp - imp };
+  for (const [k, id] of Object.entries(GRID)) {
+    let v = k.startsWith("exchange_") ? c[k.slice(9).toUpperCase()] : g[k];
+    states[id] = st(v, k.endsWith("share") ? "%" : "MW");
+  }
+  card.hass = { locale: { language: "sv" }, states };
 }
 tick();
 setInterval(tick, 1000);
+for (const id of ["elev", "wind", "weather", "sim"]) document.getElementById(id).addEventListener("input", tick);
 </script>
 </body>
 </html>

@@ -1,0 +1,36 @@
+{
+ "production": 24842.0,
+ "consumption": 25174.0,
+ "nuclear": 5877.0,
+ "hydro": 9920.0,
+ "wind": 7554.0,
+ "thermal": 1.0,
+ "other": 1490.0,
+ "measured_at": 1797601500000.0,
+ "countries": {
+  "NO": 2152.7,
+  "FI": 2907.4,
+  "DK": 301.3,
+  "DE": 0.0,
+  "PL": 503.3,
+  "LT": -571.6
+ },
+ "links": {
+  "SE4-DE": -0.0,
+  "SE3-DK1": 1.0,
+  "SE1-FI": 1799.2,
+  "SE3-FI": 1108.2,
+  "SE4-LT": -571.6,
+  "SE3-NO1": 2056.9,
+  "SE2-NO3": 259.8,
+  "SE1-NO4": -149.0,
+  "SE2-NO4": -15.0,
+  "SE4-DK2": 300.3,
+  "SE4-PL": 503.3
+ },
+ "export": 6028.7,
+ "import": 735.6,
+ "net_export": 5293.1,
+ "wind_share": 30.4,
+ "fossil_free_share": 94.0
+}

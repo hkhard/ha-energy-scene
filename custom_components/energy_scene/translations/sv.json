@@ -1,0 +1,173 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Redan konfigurerad. Använd Konfigurera om för att rita om scenen.",
+      "reconfigure_successful": "Scenen är uppdaterad."
+    },
+    "progress": {
+      "generate": "Ritar ditt hus: hämtar satellit- och Street View-bilder, målar dagscenen, ljussätter om den för skymning och natt och hittar tak, bil, vindkraftverk, skorstenar och vatten. Det tar 1-3 minuter."
+    },
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Google-nyckeln behöver Maps Static, Street View Static och Geocoding API. Gemini kan använda samma nyckel om Gemini API är aktiverat.",
+        "data": {
+          "google_api_key": "Google Maps API-nyckel",
+          "image_provider": "Bildgenerator",
+          "image_api_key": "API-nyckel för bildgenerator (tom = Google-nyckeln)",
+          "image_model": "Modell (tom = standard)"
+        }
+      },
+      "location": {
+        "title": "Ditt hus",
+        "description": "Sätt nålen på ditt hus. En adress ersätter nålen.",
+        "data": {
+          "location": "Husets position",
+          "address": "Adress (valfritt)",
+          "heading": "Street View-riktning i grader (tom = mot huset)",
+          "extra_prompt": "Extra önskemål för teckningen",
+          "sweden_grid": "Visa Sveriges elsystem och utlandsförbindelser (Svenska kraftnät / Statnett)"
+        }
+      },
+      "entities": {
+        "title": "Vad ska visas på huset",
+        "description": "Allt är valfritt. De styr rutorna och de animerade flödena när kortet saknar egen layout.",
+        "data": {
+          "solar_power": "Solcellseffekt",
+          "grid_power": "Näteffekt (+ köp / - sälj)",
+          "battery_power": "Batterieffekt (+ laddar / - urladdar)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Elbilsladdning",
+          "house_power": "Husets förbrukning",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller väder)",
+          "wind_speed": "Lokal vindhastighet (snurrar vindkraftverken)",
+          "regenerate": "Rita en ny scen"
+        }
+      },
+      "preview": {
+        "title": "Din scen",
+        "description": "**Dag**\n\n![dag]({day})\n\n**Skymning**\n\n![skymning]({dusk})\n\n**Natt**\n\n![natt]({night})\n\nHittade: {features}\n\nVarningar: {warnings}",
+        "data": {
+          "action": "Vad vill du göra?",
+          "extra_prompt": "Extra önskemål (används vid omritning)"
+        }
+      },
+      "failed": {
+        "title": "Ritningen misslyckades",
+        "description": "{error}",
+        "data": {
+          "action": "Vad vill du göra?"
+        }
+      }
+    }
+  },
+  "selector": {
+    "provider": {
+      "options": {
+        "gemini": "Google Gemini",
+        "openai": "OpenAI",
+        "none": "Ingen (bara foton)"
+      }
+    },
+    "preview_action": {
+      "options": {
+        "accept": "Använd den här scenen",
+        "redraw": "Rita igen",
+        "change_location": "Ändra plats"
+      }
+    },
+    "failed_action": {
+      "options": {
+        "retry": "Försök igen",
+        "edit_settings": "Ändra inställningar"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "production": {
+        "name": "Produktion"
+      },
+      "consumption": {
+        "name": "Förbrukning"
+      },
+      "hydro": {
+        "name": "Vattenkraft"
+      },
+      "wind": {
+        "name": "Vindkraft"
+      },
+      "nuclear": {
+        "name": "Kärnkraft"
+      },
+      "thermal": {
+        "name": "Värmekraft"
+      },
+      "other": {
+        "name": "Övrig produktion (kraftvärme, sol, ...)"
+      },
+      "import": {
+        "name": "Import"
+      },
+      "export": {
+        "name": "Export"
+      },
+      "net_export": {
+        "name": "Nettoexport"
+      },
+      "wind_share": {
+        "name": "Vindandel"
+      },
+      "fossil_free_share": {
+        "name": "Fossilfri andel"
+      },
+      "exchange_no": {
+        "name": "Utbyte Norge"
+      },
+      "exchange_fi": {
+        "name": "Utbyte Finland"
+      },
+      "exchange_dk": {
+        "name": "Utbyte Danmark"
+      },
+      "exchange_de": {
+        "name": "Utbyte Tyskland"
+      },
+      "exchange_pl": {
+        "name": "Utbyte Polen"
+      },
+      "exchange_lt": {
+        "name": "Utbyte Litauen"
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Generera scen",
+      "description": "Rita om scenen (dag, skymning, natt + detaljer) och aktivera den.",
+      "fields": {
+        "latitude": {
+          "name": "Latitude",
+          "description": "Standard är det konfigurerade huset."
+        },
+        "longitude": {
+          "name": "Longitude",
+          "description": "Standard är det konfigurerade huset."
+        },
+        "address": {
+          "name": "Adress",
+          "description": "Geokodas i stället för lat/lon."
+        },
+        "heading": {
+          "name": "Heading",
+          "description": "Street View-riktning i grader."
+        },
+        "extra_prompt": {
+          "name": "Extra önskemål",
+          "description": "Ytterligare instruktioner."
+        }
+      }
+    }
+  }
+}

@@ -2,12 +2,16 @@
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import math
 
 import aiohttp
 
-from .const import DEFAULT_MODELS, DEFAULT_PROMPT, PROVIDER_GEMINI, PROVIDER_OPENAI
+from .const import (
+    CLEAN_PROMPT, DEFAULT_MODELS, DEFAULT_PROMPT, DETECT_MODEL, DETECT_PROMPT, PROVIDER_GEMINI, PROVIDER_OPENAI,
+    VARIANT_PROMPTS,
+)
 
 _LOGGER = logging.getLogger(__name__)
 GMAPS = "https://maps.googleapis.com/maps/api"
@@ -138,3 +142,85 @@ async def generate(s, provider, key, model, prompt, images) -> bytes:
     if provider == PROVIDER_OPENAI:
         return await generate_openai(s, key, model, prompt, images)
     raise SceneError(f"Unknown provider {provider}")
+
+
+async def clean_for_animation(s, provider, key, model, day: bytes) -> bytes:
+    """Remove turbine blades and smoke so the card can animate them."""
+    return await generate(s, provider, key, model, CLEAN_PROMPT, {f"day.{image_ext(day)}": day})
+
+
+async def generate_variant(s, provider, key, model, day: bytes, kind: str) -> bytes:
+    """Relight the day image (dusk / night) while keeping the composition."""
+    name = f"day.{image_ext(day)}"
+    return await generate(s, provider, key, model, VARIANT_PROMPTS[kind], {name: day})
+
+
+def _pt(p):
+    """[y, x] in 0-1000 -> [x%, y%]."""
+    if not isinstance(p, (list, tuple)) or len(p) != 2:
+        return None
+    try:
+        return [round(float(p[1]) / 10, 2), round(float(p[0]) / 10, 2)]
+    except (TypeError, ValueError):
+        return None
+
+
+def _box(b):
+    """[ymin, xmin, ymax, xmax] in 0-1000 -> [x1, y1, x2, y2] in %."""
+    if not isinstance(b, (list, tuple)) or len(b) != 4:
+        return None
+    try:
+        y1, x1, y2, x2 = (float(v) / 10 for v in b)
+    except (TypeError, ValueError):
+        return None
+    return [round(min(x1, x2), 2), round(min(y1, y2), 2), round(max(x1, x2), 2), round(max(y1, y2), 2)]
+
+
+def normalise_features(raw: dict) -> dict:
+    """Convert Gemini's [y, x] / 0-1000 output to the card's [x%, y%] format."""
+    out: dict = {}
+    for k in ("house", "roof_solar", "garage_solar", "grid_entry", "house_feed", "car", "charger", "battery",
+              "edge_left", "edge_right", "hydro", "nuclear", "heat_plant", "solar_farm", "wind_farm"):
+        if (p := _pt(raw.get(k))) is not None:
+            out[k] = p
+    out["windows"] = [p for p in map(_pt, raw.get("windows") or []) if p]
+    out["chimneys"] = [p for p in map(_pt, raw.get("chimneys") or []) if p]
+    out["pylons"] = [p for p in map(_pt, raw.get("pylons") or []) if p]
+    out["waterfalls"] = [b for b in map(_box, raw.get("waterfalls") or []) if b]
+    out["water"] = [poly for poly in ([p for p in map(_pt, w or []) if p] for w in raw.get("water") or [])
+                    if len(poly) >= 3]
+    turbines = []
+    for t in raw.get("turbines") or []:
+        if not isinstance(t, dict):
+            continue
+        hub, base = _pt(t.get("hub")), _pt(t.get("base"))
+        if not hub:
+            continue
+        h = (base[1] - hub[1]) if base and base[1] > hub[1] else 15.0
+        # blades of a modern turbine are ~0.4-0.45 x the tower height
+        turbines.append({"hub": hub, "r": round(h * 0.38, 2)})
+    out["turbines"] = turbines
+    return out
+
+
+async def detect_features(s, key: str, image: bytes, model: str = DETECT_MODEL) -> dict:
+    body = {
+        "contents": [{"parts": [
+            {"inline_data": {"mime_type": f"image/{'jpeg' if image_ext(image) == 'jpg' else image_ext(image)}",
+                             "data": base64.b64encode(image).decode()}},
+            {"text": DETECT_PROMPT},
+        ]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+    }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    async with s.post(url, params={"key": key}, json=body,
+                      timeout=aiohttp.ClientTimeout(total=180)) as r:
+        data = await r.json()
+        if r.status != 200:
+            raise SceneError(f"Gemini detect HTTP {r.status}: {str(data)[:300]}")
+    try:
+        text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        text = text.strip().removeprefix("```json").removesuffix("```").strip()
+        return normalise_features(json.loads(text))
+    except (KeyError, IndexError, ValueError) as err:
+        raise SceneError(f"Could not parse feature detection: {err}") from err
