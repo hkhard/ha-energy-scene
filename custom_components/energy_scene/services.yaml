@@ -1,0 +1,27 @@
+generate_scene:
+  fields:
+    latitude:
+      example: 59.3293
+      selector:
+        number: {min: -90, max: 90, step: any, mode: box}
+    longitude:
+      example: 18.0686
+      selector:
+        number: {min: -180, max: 180, step: any, mode: box}
+    address:
+      example: "Storgatan 1, Stockholm"
+      selector:
+        text:
+    heading:
+      example: 0
+      selector:
+        number: {min: 0, max: 359, mode: box}
+    extra_prompt:
+      example: "Snowy winter, a white electric car in the driveway, a home battery on the garage wall"
+      selector:
+        text:
+          multiline: true
+    filename:
+      default: scene.png
+      selector:
+        text:

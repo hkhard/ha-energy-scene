@@ -1,0 +1,57 @@
+# Paste into a dashboard (raw config editor) or a manual card.
+# Coordinates are % of the image. Set edit_mode: true to click out paths and drag boxes.
+type: custom:energy-scene-card
+image: /local/energy_scene/scene.png
+edit_mode: false
+nodes:
+  - id: solar
+    title: Solceller
+    entity: sensor.solar_power
+    color: "#ffca28"
+    x: 38
+    y: 40
+    anchor_y: 52          # dot on the roof, box floats above it
+    bar_max: 10000
+  - id: grid
+    title: Elnät
+    entity: sensor.grid_power   # + import / - export
+    color: "#ef5350"
+    x: 80
+    y: 30
+  - id: battery
+    title: Batteri
+    entity: sensor.battery_power
+    subtitle: Laddning
+    color: "#66bb6a"
+    x: 62
+    y: 62
+  - id: car
+    title: Bilen
+    entity: sensor.ev_charger_power
+    color: "#42a5f5"
+    x: 55
+    y: 85
+  - id: house
+    title: Hemma
+    color: "#ffca28"
+    x: 22
+    y: 70
+    rows:
+      - {icon: mdi:solar-power, name: Sol, entity: sensor.solar_power, color: "#ffca28"}
+      - {icon: mdi:transmission-tower, name: Nät, entity: sensor.grid_power, negative_color: "#66bb6a", value_color: "#ef5350"}
+      - {icon: mdi:battery, name: Batteri, entity: sensor.battery_soc}
+      - {icon: mdi:car-electric, name: Bilen, entity: device_tracker.car}
+  - id: price
+    style: panel
+    anchor: false
+    title: Spotpris
+    entity: sensor.nordpool_kwh_se3_sek
+    unit: kr/kWh
+    decimals: 2
+    x: 84
+    y: 3
+flows:
+  - {from: solar, to: house, entity: sensor.solar_power, color: "#ffca28", max: 10000}
+  - {from: grid, to: house, entity: sensor.grid_power, color: "#ef5350", path: [[70, 40], [50, 55]], max: 11000}
+  - {from: house, to: battery, entity: sensor.battery_power, color: "#66bb6a", max: 5000}
+  - {from: house, to: car, entity: sensor.ev_charger_power, color: "#42a5f5", max: 11000}

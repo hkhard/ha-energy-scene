@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Open via: python3 -m http.server -d . 8000  ->  http://localhost:8000/examples/demo.html -->
+<html><head><meta charset="utf-8"></head><body style="background:#111;margin:20px;font-family:sans-serif">
+<div id="c" style="max-width:1200px"></div>
+<script src="../custom_components/energy_scene/frontend/energy-scene-card.js"></script>
+<script>
+const svgBg = 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#e9f5ff"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#s)"/><path d="M0 600 Q400 450 800 560 T1600 520 V900 H0Z" fill="#7cb87a"/>
+<polygon points="250,560 450,430 650,560" fill="#c0563f"/><rect x="280" y="560" width="340" height="200" fill="#fff"/>
+<rect x="330" y="470" width="240" height="60" fill="#2b3f66" transform="skewX(-10)"/>
+<rect x="900" y="660" width="140" height="70" rx="20" fill="#eee"/><rect x="1250" y="200" width="20" height="300" fill="#666"/></svg>`);
+const card = document.createElement('energy-scene-card');
+const cfg = {
+  image: svgBg, edit_mode: location.hash === '#edit',
+  nodes: [
+    {id:'solar', title:'Solceller', entity:'sensor.solar', color:'#ffca28', x:28, y:42, anchor_y:52, bar_max:10000},
+    {id:'grid', title:'Elnät', entity:'sensor.grid', color:'#ef5350', x:79, y:20, anchor_y:24},
+    {id:'car', title:'Bilen', entity:'sensor.ev', color:'#42a5f5', x:61, y:70, anchor_y:76},
+    {id:'house', title:'Hemma', color:'#ffca28', x:18, y:93, anchor_y:75, rows:[
+      {icon:'mdi:solar-power', name:'Sol', entity:'sensor.solar'},
+      {icon:'mdi:transmission-tower', name:'Nät', entity:'sensor.grid', value_color:'#ef5350', negative_color:'#66bb6a'}]},
+    {id:'price', style:'panel', anchor:false, title:'Spotpris', entity:'sensor.price', unit:'kr/kWh', decimals:2, x:76, y:3},
+  ],
+  flows: [
+    {from:'solar', to:'house', entity:'sensor.solar', color:'#ffca28', max:10000},
+    {from:'grid', to:'house', entity:'sensor.grid', color:'#ef5350', path:[[60,45],[40,62]], max:11000},
+    {from:'house', to:'car', entity:'sensor.ev', color:'#42a5f5', max:11000},
+  ]};
+card.setConfig(cfg);
+document.getElementById('c').appendChild(card);
+const st = (v,u) => ({state:String(v), attributes:{unit_of_measurement:u}});
+let t = 0;
+function tick(){ t++;
+  card.hass = {states:{
+    'sensor.solar': st(Math.max(0, 6000*Math.sin(t/10)), 'W'),
+    'sensor.grid': st((1.7 - 3*Math.sin(t/10)).toFixed(2), 'kW'),
+    'sensor.ev': st(t%20<10 ? 7400 : 0, 'W'),
+    'sensor.price': st(1.76, 'SEK/kWh')}};
+}
+tick(); setInterval(tick, 1000);
+</script></body></html>

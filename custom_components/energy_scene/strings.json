@@ -1,0 +1,30 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Energy Scene",
+        "description": "Google Maps key needs Static Maps, Street View Static and Geocoding APIs enabled. The image API key is used to turn the photos into a cartoon scene (Gemini or OpenAI).",
+        "data": {
+          "google_api_key": "Google Maps API key",
+          "image_provider": "Image generator",
+          "image_api_key": "Image generator API key (Gemini key may equal the Google key)",
+          "image_model": "Model (blank = default)"
+        }
+      }
+    }
+  },
+  "services": {
+    "generate_scene": {
+      "name": "Generate scene",
+      "description": "Fetch satellite + Street View images of the house and generate a cartoon scene into /config/www/energy_scene/.",
+      "fields": {
+        "latitude": {"name": "Latitude", "description": "Defaults to home location."},
+        "longitude": {"name": "Longitude", "description": "Defaults to home location."},
+        "address": {"name": "Address", "description": "Geocoded instead of lat/lon if given."},
+        "heading": {"name": "Street View heading", "description": "Camera heading in degrees. Blank = auto (look at the house)."},
+        "extra_prompt": {"name": "Extra prompt", "description": "Additional style/content instructions."},
+        "filename": {"name": "File name", "description": "Output file in www/energy_scene/."}
+      }
+    }
+  }
+}
