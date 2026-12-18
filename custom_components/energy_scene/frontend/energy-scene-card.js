@@ -1,40 +1,31 @@
 /*
- * energy-scene-card: cartoon house scene with info boxes and animated energy flows.
- * Coordinates are percentages (0-100) of the image width / height.
+ * energy-scene-card: an illustrated scene of your house with live info boxes,
+ * leader lines and animated energy flows.
+ * All coordinates are percentages (0-100) of the image width / height.
  */
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
+const SVGNS = "http://www.w3.org/2000/svg";
+const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
 
-const fmtPower = (w, unit) => {
-  if (unit === "kW") w *= 1000;
-  if (unit === "MW") w *= 1e6;
-  if (unit === "GW") w *= 1e9;
-  const a = Math.abs(w);
-  if (a >= 1e9) return [(w / 1e9).toFixed(2), "GW"];
-  if (a >= 1e6) return [(w / 1e6).toFixed(2), "MW"];
-  if (a >= 1000) return [(w / 1000).toFixed(1), "kW"];
-  return [Math.round(w).toString(), "W"];
-};
-
-const toWatts = (v, unit) =>
-  v * ({ kW: 1e3, MW: 1e6, GW: 1e9 }[unit] || 1);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 class EnergySceneCard extends HTMLElement {
   static getStubConfig() {
     return {
       image: "/local/energy_scene/scene.png",
-      nodes: [{ id: "home", title: "Home", x: 20, y: 60, rows: [] }],
+      nodes: [{ id: "home", title: "Home", x: 10, y: 60, rows: [] }],
       flows: [],
     };
   }
 
   setConfig(config) {
     if (!config.image) throw new Error("image is required");
-    this._config = { nodes: [], flows: [], ...config };
+    this._config = JSON.parse(JSON.stringify({ nodes: [], flows: [], ...config }));
     this._ratio = config.aspect_ratio || 16 / 9;
     this._picked = [];
     this._flowState = {};
     this._built = false;
-    if (this._hass) this._build();
+    if (this._hass) { this._build(); this._update(); }
   }
 
   set hass(hass) {
@@ -43,55 +34,71 @@ class EnergySceneCard extends HTMLElement {
     this._update();
   }
 
-  getCardSize() { return 8; }
+  getCardSize() { return 9; }
+  disconnectedCallback() { this._ro?.disconnect(); }
 
-  /* ---------- helpers ---------- */
+  /* ---------------- formatting ---------------- */
+  _num(v, dp) {
+    const lang = this._hass?.locale?.language || this._hass?.language || navigator.language;
+    return new Intl.NumberFormat(lang, { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(v);
+  }
+
   _state(entity) {
-    const s = entity && this._hass?.states[entity];
-    if (!s) return { value: NaN, unit: "", raw: "unavailable", s: null };
+    const s = entity && this._hass?.states?.[entity];
+    if (!s) return { value: NaN, unit: "", raw: "—", s: null };
     return { value: parseFloat(s.state), unit: s.attributes.unit_of_measurement || "", raw: s.state, s };
   }
 
-  _fmtRow(row) {
-    const st = this._state(row.entity);
-    if (row.attribute && st.s) return `${st.s.attributes[row.attribute] ?? "?"}${row.unit ? " " + row.unit : ""}`;
-    if (isNaN(st.value)) return this._hass?.formatEntityState?.(st.s) ?? st.raw;
-    if (["W", "kW", "MW", "GW"].includes(st.unit) && !row.raw) {
-      const [n, u] = fmtPower(st.value, st.unit);
-      return `${n} ${u}`;
-    }
-    const dp = row.decimals ?? (Math.abs(st.value) < 10 ? 1 : 0);
-    return `${st.value.toFixed(dp)}${row.unit ?? (st.unit ? " " + st.unit : "")}`;
+  _watts(entity) {
+    const st = this._state(entity);
+    return isNaN(st.value) ? 0 : st.value * (POWER[st.unit] || 1);
   }
 
+  /** returns [value, unit] for display */
+  _fmt(st, o = {}) {
+    if (o.attribute && st.s) return [String(st.s.attributes[o.attribute] ?? "—"), o.unit ?? ""];
+    if (isNaN(st.value)) return [st.s && this._hass.formatEntityState ? this._hass.formatEntityState(st.s) : st.raw, ""];
+    if (POWER[st.unit] && o.unit === undefined && !o.raw) {
+      const w = st.value * POWER[st.unit], a = Math.abs(w);
+      const [div, u] = o.power_unit ? [POWER[o.power_unit], o.power_unit]
+        : a >= 1e9 ? [1e9, "GW"] : a >= 1e6 ? [1e6, "MW"] : a >= 1e3 ? [1e3, "kW"] : [1, "W"];
+      const v = w / div;
+      const dp = o.decimals ?? (div === 1 ? 0 : Math.abs(v) < 1 ? 2 : 1);
+      return [this._num(v, dp), u];
+    }
+    const dp = o.decimals ?? (Math.abs(st.value) < 10 ? 1 : 0);
+    return [this._num(st.value, dp), o.unit ?? st.unit];
+  }
+
+  /* ---------------- geometry ---------------- */
   _vb() { return [1000, 1000 / this._ratio]; }
   _pt([x, y]) { const [w, h] = this._vb(); return [(x / 100) * w, (y / 100) * h]; }
 
   _pathD(points) {
     const p = points.map((q) => this._pt(q));
     if (this._config.smooth === false || p.length < 3) return "M" + p.map((q) => q.join(",")).join(" L");
-    // Catmull-Rom -> cubic bezier for gentle curves along wires and roads
-    let d = `M${p[0][0]},${p[0][1]}`;
+    let d = `M${p[0]}`;
     for (let i = 0; i < p.length - 1; i++) {
       const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
       const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
       const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-      d += ` C${c1},${c2},${p2}`;
+      d += ` C${c1} ${c2} ${p2}`;
     }
     return d;
   }
 
-  _nodeById(id) { return this._config.nodes.find((n) => n.id === id); }
+  _node(id) { return this._config.nodes.find((n) => n.id === id); }
+  _anchor(n) { return n.anchor ? n.anchor : null; }
 
   _flowPoints(f) {
     const pts = [...(f.path || [])];
-    const a = f.from && this._nodeById(f.from), b = f.to && this._nodeById(f.to);
-    if (a) pts.unshift([a.anchor_x ?? a.x, a.anchor_y ?? a.y]);
-    if (b) pts.push([b.anchor_x ?? b.x, b.anchor_y ?? b.y]);
+    const a = f.from && this._node(f.from), b = f.to && this._node(f.to);
+    if (a?.anchor) pts.unshift(a.anchor);
+    if (b?.anchor) pts.push(b.anchor);
     return pts;
   }
 
-  /* ---------- build DOM once ---------- */
+  /* ---------------- build ---------------- */
   _build() {
     if (!this._config || !this._hass) return;
     this._built = true;
@@ -100,140 +107,257 @@ class EnergySceneCard extends HTMLElement {
     const root = this.shadowRoot || this.attachShadow({ mode: "open" });
     root.innerHTML = `
       <style>${STYLE}</style>
-      <ha-card>
+      <ha-card class="${c.card_style === "flat" ? "flat" : ""}">
         <div class="scene" style="aspect-ratio:${this._ratio}">
-          <img src="${c.image}" alt="">
-          <svg class="flows" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"></svg>
+          <img src="${esc(c.image)}" alt="">
+          <svg class="fx" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+            <defs>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5"/></filter>
+            </defs>
+            <g class="wires"></g><g class="leaders"></g><g class="dots"></g><g class="anchors"></g>
+          </svg>
           <div class="nodes"></div>
-          ${c.edit_mode ? `<div class="editor"><b>Edit mode</b> click to add points, drag boxes to move.
-            <pre></pre><button data-a="copy">Copy</button><button data-a="clear">Clear</button></div>` : ""}
+          ${c.edit_mode ? `<div class="editor"><b>Edit mode</b> · click image = add path point · drag boxes · shift+drag box = move its anchor
+            <pre></pre><button data-a="copy">Copy</button><button data-a="clear">Clear path</button></div>` : ""}
         </div>
       </ha-card>`;
     const img = root.querySelector("img");
     img.addEventListener("load", () => {
-      if (!c.aspect_ratio && img.naturalWidth) {
-        const r = img.naturalWidth / img.naturalHeight;
-        if (Math.abs(r - this._ratio) > 0.01) { this._ratio = r; this._built = false; this._build(); this._update(); }
-      }
+      if (c.aspect_ratio || !img.naturalWidth) return;
+      const r = img.naturalWidth / img.naturalHeight;
+      if (Math.abs(r - this._ratio) > 0.01) { this._ratio = r; this._build(); this._update(); }
     });
 
     const svg = root.querySelector("svg");
+    const wires = svg.querySelector(".wires"), dotsL = svg.querySelector(".dots"), anchors = svg.querySelector(".anchors");
+    this._flowState = {};
     c.flows.forEach((f, i) => {
       const pts = this._flowPoints(f);
       if (pts.length < 2) return;
       const color = f.color || "#ffca28";
-      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-      g.innerHTML = `
-        <path id="f${i}" d="${this._pathD(pts)}" class="wire" stroke="${color}"
-              stroke-width="${f.width ?? 3}" ${f.dashed !== false ? 'stroke-dasharray="6 6"' : ""}/>
-        <g class="dots"></g>`;
-      svg.appendChild(g);
-      this._flowState[i] = { g, key: null };
+      const sw = f.width ?? 2.2;
+      const d = this._pathD(pts);
+      const g = document.createElementNS(SVGNS, "g");
+      g.setAttribute("class", "flow");
+      g.style.setProperty("--c", color);
+      g.innerHTML =
+        (f.style === "powerline"
+          ? `<path d="${d}" class="wire-base" stroke="#fff" stroke-width="${sw * 1.6}"/>
+             <path id="f${i}" d="${d}" class="wire march" stroke="${color}" stroke-width="${sw * 1.6}" stroke-dasharray="16 22"/>`
+          : `<path d="${d}" class="wire-glow" stroke="${color}" stroke-width="${sw * 4}" filter="url(#soft)"/>
+             <path id="f${i}" d="${d}" class="wire march" stroke="${color}" stroke-width="${sw}"
+                   ${f.dashed === false ? "" : 'stroke-dasharray="7 6"'}/>`);
+      wires.appendChild(g);
+      const dots = document.createElementNS(SVGNS, "g");
+      dotsL.appendChild(dots);
+      this._flowState[i] = { g, dots, key: null };
     });
 
     const nodesEl = root.querySelector(".nodes");
     c.nodes.forEach((n, i) => {
       const el = document.createElement("div");
-      el.className = `node ${n.style || "box"}`;
+      const style = n.style || "box";
+      const low = n.priority ? n.priority === "low" : style === "pie" || style === "stats";
+      el.className = `node ${style}${low ? " low" : ""}`;
       el.style.left = `${n.x}%`;
       el.style.top = `${n.y}%`;
-      if (n.anchor !== false && n.style !== "panel") {
-        const ax = n.anchor_x ?? n.x, ay = n.anchor_y ?? n.y;
-        const dot = document.createElement("div");
-        dot.className = "anchor";
-        dot.style.left = `${ax}%`; dot.style.top = `${ay}%`;
-        dot.style.background = n.color || "#ffca28";
-        nodesEl.appendChild(dot);
+      if (n.right != null) { el.style.left = "auto"; el.style.right = `${n.right}%`; }
+      if (n.bottom != null) { el.style.top = "auto"; el.style.bottom = `${n.bottom}%`; }
+      if (n.width) el.style.width = `${n.width}%`;
+      const color = n.color || "#ffca28";
+      el.style.setProperty("--c", color);
+      el.innerHTML = this._nodeHtml(n, style);
+      if (n.anchor) {
+        const a = document.createElementNS(SVGNS, "g");
+        const [ax, ay] = this._pt(n.anchor);
+        a.innerHTML = `<circle cx="${ax}" cy="${ay}" r="7" fill="${color}" opacity=".35" class="pulse"/>
+                       <circle cx="${ax}" cy="${ay}" r="4.2" fill="${color}" stroke="#fff" stroke-width="1.6"/>`;
+        anchors.appendChild(a);
+        n._anchorEl = a;
       }
-      el.innerHTML = `
-        ${n.title ? `<div class="title"><span class="led" style="background:${n.color || "#ffca28"}"></span>${n.title}</div>` : ""}
-        ${n.entity ? `<div class="big"><span class="v"></span><span class="u"></span></div>` : ""}
-        ${n.subtitle ? `<div class="sub">${n.subtitle}</div>` : ""}
-        ${(n.rows || []).map((r) => `<div class="row">
-            ${r.icon ? `<ha-icon icon="${r.icon}" style="color:${r.color || "inherit"}"></ha-icon>` : "<span></span>"}
-            <span class="name">${r.name || ""}</span><span class="val"></span></div>`).join("")}
-        ${n.bar_max ? `<div class="bar"><div style="background:${n.color || "#ffca28"}"></div></div>` : ""}`;
-      if (n.tap_entity || n.entity) {
+      const tap = n.tap_entity || n.entity;
+      if (tap) {
         el.addEventListener("click", (ev) => {
           if (c.edit_mode) return;
           ev.stopPropagation();
           const e = new Event("hass-more-info", { bubbles: true, composed: true });
-          e.detail = { entityId: n.tap_entity || n.entity };
+          e.detail = { entityId: tap };
           this.dispatchEvent(e);
         });
       }
-      if (c.edit_mode) this._makeDraggable(el, n, i);
+      if (c.edit_mode) this._makeDraggable(el, n);
       nodesEl.appendChild(el);
       n._el = el;
     });
 
+    this._ro?.disconnect();
+    this._ro = new ResizeObserver(() => this._layoutLeaders());
+    this._ro.observe(root.querySelector(".scene"));
+    requestAnimationFrame(() => this._layoutLeaders());
     if (c.edit_mode) this._setupEditor(root);
   }
 
-  /* ---------- live updates ---------- */
+  _nodeHtml(n, style) {
+    const title = n.title ? `<div class="title"><span class="led"></span>${esc(n.title)}</div>` : "";
+    if (style === "pie") {
+      return `${title}<div class="pie-wrap"><svg class="pie-svg" viewBox="-50 -50 100 100"></svg>
+        <div class="legend">${(n.segments || []).map((s) =>
+          `<div><span class="led" style="background:${s.color}"></span><b class="pct"></b><span>${esc(s.name)}</span></div>`).join("")}</div></div>`;
+    }
+    if (style === "stats") {
+      return `${title}<div class="stat-row">${(n.items || []).map((s) =>
+        `<div class="stat"><div class="big" style="${s.color ? `color:${s.color}` : ""}"><span class="v"></span></div>
+          <div class="lbl"><span class="u"></span> ${esc(s.label || "")}</div></div>`).join("")}</div>
+        ${n.footer ? `<div class="footer">${n.footer.map((f) =>
+          `<span>${f.icon ? `<ha-icon icon="${f.icon}" style="color:${f.color || "inherit"}"></ha-icon>` : ""}<span class="fv"></span></span>`).join("")}</div>` : ""}`;
+    }
+    return `${title}
+      ${n.entity ? `<div class="big"><span class="v"></span><span class="u"></span></div>` : ""}
+      ${n.subtitle || n.share_of || n.sub_entity ? `<div class="sub"></div>` : ""}
+      ${(n.rows || []).map((r) => `<div class="row">
+          ${r.icon ? `<ha-icon icon="${r.icon}" style="color:${r.color || "inherit"}"></ha-icon>` : "<span></span>"}
+          <span class="name">${esc(r.name)}</span><span class="val"></span></div>`).join("")}
+      ${n.bar_max || n.share_of ? `<div class="bar"><div></div></div>` : ""}`;
+  }
+
+  /* leader lines from box edge to its anchor point */
+  _layoutLeaders() {
+    const root = this.shadowRoot;
+    const scene = root?.querySelector(".scene");
+    if (!scene) return;
+    const sr = scene.getBoundingClientRect();
+    if (!sr.width) return;
+    const layer = root.querySelector(".leaders");
+    layer.innerHTML = "";
+    this._config.nodes.forEach((n) => {
+      if (!n.anchor || !n._el || n.leader === false) return;
+      const r = n._el.getBoundingClientRect();
+      const box = [(r.left - sr.left) / sr.width * 100, (r.top - sr.top) / sr.height * 100,
+                   (r.right - sr.left) / sr.width * 100, (r.bottom - sr.top) / sr.height * 100];
+      const [ax, ay] = n.anchor;
+      if (ax >= box[0] && ax <= box[2] && ay >= box[1] && ay <= box[3]) return;
+      const ex = Math.min(Math.max(ax, box[0] + 1), box[2] - 1), ey = Math.min(Math.max(ay, box[1]), box[3]);
+      const [x1, y1] = this._pt([ex, ey]), [x2, y2] = this._pt([ax, ay]);
+      const l = document.createElementNS(SVGNS, "line");
+      Object.entries({ x1, y1, x2, y2, class: "leader" }).forEach(([k, v]) => l.setAttribute(k, v));
+      layer.appendChild(l);
+    });
+  }
+
+  /* ---------------- live update ---------------- */
   _update() {
     if (!this._built || !this._hass) return;
     const c = this._config;
     c.nodes.forEach((n) => {
       const el = n._el; if (!el) return;
-      if (n.entity) {
-        const st = this._state(n.entity);
-        let v = st.raw, u = st.unit;
-        if (!isNaN(st.value)) {
-          if (["W", "kW", "MW", "GW"].includes(st.unit) && !n.raw) [v, u] = fmtPower(st.value, st.unit);
-          else v = st.value.toFixed(n.decimals ?? 1);
-        }
-        el.querySelector(".v").textContent = v;
-        el.querySelector(".u").textContent = n.unit ?? u;
-        if (n.bar_max) {
-          const pct = Math.max(0, Math.min(100, (Math.abs(st.value) / n.bar_max) * 100));
-          el.querySelector(".bar div").style.width = `${pct || 0}%`;
-        }
+      const style = n.style || "box";
+      if (style === "pie") return this._updatePie(n);
+      if (style === "stats") {
+        el.querySelectorAll(".stat").forEach((s, i) => {
+          const it = n.items[i];
+          const [v, u] = this._fmt(this._state(it.entity), it);
+          s.querySelector(".v").textContent = v;
+          s.querySelector(".u").textContent = u;
+        });
+        el.querySelectorAll(".fv").forEach((s, i) => {
+          const f = n.footer[i];
+          s.textContent = f.entity ? `${f.prefix ?? ""}${this._fmt(this._state(f.entity), f).join(" ").trim()}${f.suffix ?? ""}` : f.text ?? "";
+        });
+        return;
       }
+      const st = this._state(n.entity);
+      if (n.entity) {
+        const [v, u] = this._fmt(st, n);
+        el.querySelector(".v").textContent = v;
+        el.querySelector(".u").textContent = u;
+        el.classList.toggle("neg", st.value < 0);
+      }
+      let pct = null;
+      if (n.share_of) {
+        const total = n.share_of.reduce((a, e) => a + Math.abs(this._watts(e)), 0);
+        pct = total ? (Math.abs(this._watts(n.entity)) / total) * 100 : 0;
+      } else if (n.bar_max) pct = Math.min(100, (Math.abs(st.value) / n.bar_max) * 100) || 0;
+      const sub = el.querySelector(".sub");
+      if (sub) {
+        if (n.sub_entity) sub.textContent = `${n.sub_prefix ?? ""}${this._fmt(this._state(n.sub_entity), { decimals: n.sub_decimals, unit: n.sub_unit }).join(" ")}${n.subtitle ? " " + n.subtitle : ""}`;
+        else if (n.share_of) sub.textContent = `${Math.round(pct)} % ${n.subtitle ?? "of production"}`;
+        else sub.textContent = n.subtitle;
+      }
+      if (pct !== null) el.querySelector(".bar div").style.width = `${pct}%`;
       el.querySelectorAll(".row .val").forEach((v, i) => {
         const r = n.rows[i];
-        v.textContent = this._fmtRow(r);
-        const st = this._state(r.entity);
-        v.style.color = r.negative_color && st.value < 0 ? r.negative_color : r.value_color || "";
+        const rs = this._state(r.entity);
+        v.textContent = this._fmt(rs, r).join(" ").trim();
+        v.style.color = (rs.value < 0 && r.negative_color) || r.value_color || "";
       });
     });
-
-    c.flows.forEach((f, i) => {
-      const fs = this._flowState[i]; if (!fs) return;
-      const st = this._state(f.entity);
-      let watts = isNaN(st.value) ? 0 : toWatts(st.value, st.unit);
-      if (f.invert) watts = -watts;
-      const threshold = f.threshold ?? 10;
-      const max = f.max ?? 5000;
-      const active = Math.abs(watts) > threshold;
-      // quantise so tiny fluctuations do not restart animations
-      const level = active ? Math.min(1, Math.abs(watts) / max) : 0;
-      const q = Math.round(level * 10);
-      const key = `${active}:${watts > 0}:${q}`;
-      fs.g.classList.toggle("idle", !active);
-      if (key === fs.key) return;
-      fs.key = key;
-      const dots = fs.g.querySelector(".dots");
-      dots.innerHTML = "";
-      if (!active) return;
-      const dur = (f.duration_max ?? 6) - ((f.duration_max ?? 6) - (f.duration_min ?? 1.2)) * (q / 10);
-      const count = f.dots ?? 4;
-      const r = (f.dot_size ?? 5) * (0.8 + 0.6 * (q / 10));
-      const rev = watts < 0;
-      for (let k = 0; k < count; k++) {
-        const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        dot.setAttribute("r", r);
-        dot.setAttribute("fill", f.dot_color || f.color || "#ffca28");
-        dot.setAttribute("class", "dot");
-        dot.innerHTML = `<animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite"
-          begin="-${((dur / count) * k).toFixed(2)}s" calcMode="linear"
-          keyPoints="${rev ? "1;0" : "0;1"}" keyTimes="0;1"><mpath href="#f${i}"/></animateMotion>`;
-        dots.appendChild(dot);
-      }
-    });
+    c.flows.forEach((f, i) => this._updateFlow(f, i));
   }
 
-  /* ---------- edit mode ---------- */
+  _updatePie(n) {
+    const segs = n.segments || [];
+    const vals = segs.map((s) => Math.max(0, this._watts(s.entity)));
+    const total = vals.reduce((a, b) => a + b, 0) || 1;
+    const key = vals.map((v) => Math.round((v / total) * 200)).join();
+    if (key === n._pieKey) return;
+    n._pieKey = key;
+    let a0 = -Math.PI / 2, html = "";
+    vals.forEach((v, i) => {
+      const frac = v / total;
+      if (frac <= 0) return;
+      const a1 = a0 + frac * Math.PI * 2;
+      const big = frac > 0.5 ? 1 : 0;
+      const p = (a, r) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+      html += frac >= 0.999
+        ? `<circle r="46" fill="${segs[i].color}"/>`
+        : `<path d="M0 0 L${p(a0, 46)} A46 46 0 ${big} 1 ${p(a1, 46)}Z" fill="${segs[i].color}" stroke="rgba(30,38,52,.9)" stroke-width="1.2"/>`;
+      if (frac >= 0.12) {
+        const m = (a0 + a1) / 2;
+        html += `<text x="${(Math.cos(m) * 28).toFixed(1)}" y="${(Math.sin(m) * 28).toFixed(1)}">${Math.round(frac * 100)}%</text>`;
+      }
+      a0 = a1;
+    });
+    n._el.querySelector(".pie-svg").innerHTML = html;
+    n._el.querySelectorAll(".legend .pct").forEach((p, i) => { p.textContent = `${Math.round((vals[i] / total) * 100)} %`; });
+  }
+
+  _updateFlow(f, i) {
+    const fs = this._flowState[i]; if (!fs) return;
+    let watts = this._watts(f.entity);
+    if (f.invert) watts = -watts;
+    const active = Math.abs(watts) > (f.threshold ?? 10);
+    const level = active ? Math.min(1, Math.abs(watts) / (f.max ?? 5000)) : 0;
+    const q = Math.round(level * 10);
+    const rev = watts < 0;
+    const key = `${active}:${rev}:${q}`;
+    fs.g.classList.toggle("idle", !active);
+    if (key === fs.key) return;
+    fs.key = key;
+    const dmax = f.duration_max ?? 7, dmin = f.duration_min ?? 1.4;
+    const dur = dmax - (dmax - dmin) * (q / 10);
+    fs.g.style.setProperty("--dur", `${(dur / 3).toFixed(2)}s`);
+    fs.g.classList.toggle("rev", rev);
+    fs.dots.innerHTML = "";
+    if (!active || f.dots === 0) return;
+    const count = f.dots ?? 3;
+    const r = (f.dot_size ?? 4) * (0.85 + 0.5 * (q / 10));
+    const color = f.dot_color || f.color || "#ffca28";
+    for (let k = 0; k < count; k++) {
+      const g = document.createElementNS(SVGNS, "g");
+      g.innerHTML = `
+        <circle r="${r * 2.6}" fill="${color}" opacity=".28" filter="url(#soft)"/>
+        <circle r="${r}" fill="${color}" filter="url(#glow)"/>
+        <circle r="${r * 0.45}" fill="#fff"/>
+        <animateMotion dur="${dur.toFixed(2)}s" repeatCount="indefinite" begin="-${((dur / count) * k).toFixed(2)}s"
+          calcMode="linear" keyPoints="${rev ? "1;0" : "0;1"}" keyTimes="0;1"><mpath href="#f${i}"/></animateMotion>`;
+      fs.dots.appendChild(g);
+    }
+  }
+
+  /* ---------------- edit mode ---------------- */
   _pct(ev) {
     const r = this.shadowRoot.querySelector(".scene").getBoundingClientRect();
     return [+(((ev.clientX - r.left) / r.width) * 100).toFixed(1), +(((ev.clientY - r.top) / r.height) * 100).toFixed(1)];
@@ -242,18 +366,17 @@ class EnergySceneCard extends HTMLElement {
   _setupEditor(root) {
     const scene = root.querySelector(".scene");
     const pre = root.querySelector(".editor pre");
-    const svg = root.querySelector("svg");
-    const preview = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const preview = document.createElementNS(SVGNS, "path");
     preview.setAttribute("class", "preview");
-    svg.appendChild(preview);
+    root.querySelector("svg").appendChild(preview);
     this._renderEditor = () => {
       const moved = this._config.nodes.filter((n) => n._moved)
-        .map((n) => `# ${n.id || n.title}: x: ${n.x}, y: ${n.y}`).join("\n");
+        .map((n) => `# ${n.id || n.title}: x: ${n.x}, y: ${n.y}${n.anchor ? `, anchor: [${n.anchor}]` : ""}`).join("\n");
       pre.textContent = (this._picked.length ? `path: [${this._picked.map((p) => `[${p}]`).join(", ")}]` : "click the image to draw a flow path") + (moved ? "\n" + moved : "");
       preview.setAttribute("d", this._picked.length > 1 ? this._pathD(this._picked) : "");
     };
     scene.addEventListener("click", (ev) => {
-      if (ev.target.closest(".editor") || ev.target.closest(".node")) return;
+      if (ev.target.closest?.(".editor") || ev.target.closest?.(".node")) return;
       this._picked.push(this._pct(ev));
       this._renderEditor();
     });
@@ -270,10 +393,25 @@ class EnergySceneCard extends HTMLElement {
     el.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
       el.setPointerCapture(ev.pointerId);
+      if (n.right != null || n.bottom != null) {
+        const sr = this.shadowRoot.querySelector(".scene").getBoundingClientRect(), r = el.getBoundingClientRect();
+        n.x = +(((r.left - sr.left) / sr.width) * 100).toFixed(1); n.y = +(((r.top - sr.top) / sr.height) * 100).toFixed(1);
+        delete n.right; delete n.bottom;
+        Object.assign(el.style, { right: "auto", bottom: "auto", left: `${n.x}%`, top: `${n.y}%` });
+      }
+      const start = this._pct(ev), ox = n.x, oy = n.y, anchorMode = ev.shiftKey && n.anchor;
       const move = (e) => {
-        [n.x, n.y] = this._pct(e);
-        el.style.left = `${n.x}%`; el.style.top = `${n.y}%`;
+        const p = this._pct(e);
+        if (anchorMode) {
+          n.anchor = p;
+          const [ax, ay] = this._pt(p);
+          n._anchorEl.querySelectorAll("circle").forEach((c) => { c.setAttribute("cx", ax); c.setAttribute("cy", ay); });
+        } else {
+          n.x = +(ox + p[0] - start[0]).toFixed(1); n.y = +(oy + p[1] - start[1]).toFixed(1);
+          el.style.left = `${n.x}%`; el.style.top = `${n.y}%`;
+        }
         n._moved = true;
+        this._layoutLeaders();
         this._renderEditor?.();
       };
       const up = () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); };
@@ -284,36 +422,74 @@ class EnergySceneCard extends HTMLElement {
 }
 
 const STYLE = `
-  ha-card { overflow: hidden; }
-  .scene { position: relative; width: 100%; container-type: inline-size; user-select: none; }
-  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  svg.flows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  .wire { fill: none; opacity: .55; stroke-linecap: round; transition: opacity .6s; }
-  .idle .wire { opacity: .15; }
-  .dot { filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 2px #fff); }
-  .preview { fill: none; stroke: #ff4081; stroke-width: 3; stroke-dasharray: 4 4; }
+  :host { --box-bg: rgba(44, 54, 72, .86); --box-fg: #f4f7fb; --box-sub: rgba(225, 233, 245, .78); }
+  ha-card { overflow: hidden; border-radius: var(--ha-card-border-radius, 12px); }
+  .scene { position: relative; width: 100%; container-type: inline-size; user-select: none;
+           font-family: Inter, "SF Pro Text", Roboto, system-ui, sans-serif; }
+  .scene > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  svg.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .wire, .wire-base, .wire-glow { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity .8s; }
+  .wire { opacity: .95; }
+  .wire-glow { opacity: .35; }
+  .wire-base { opacity: .8; }
+  .march { animation: march var(--dur, 2s) linear infinite; }
+  .rev .march { animation-direction: reverse; }
+  @keyframes march { to { stroke-dashoffset: -26; } }
+  .idle .wire { opacity: .35; animation: none; }
+  .idle .wire-glow { opacity: 0; }
+  .leader { stroke: rgba(255,255,255,.85); stroke-width: 1.2; stroke-dasharray: 2.5 3.5; }
+  .pulse { animation: pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .6 } 100% { transform: scale(2.2); opacity: 0 } }
+  .preview { fill: none; stroke: #ff4081; stroke-width: 2.5; stroke-dasharray: 4 4; }
   .nodes { position: absolute; inset: 0; pointer-events: none; }
-  .anchor { position: absolute; width: .9cqw; height: .9cqw; min-width: 7px; min-height: 7px; border-radius: 50%;
-            transform: translate(-50%, -50%); border: 2px solid #fff; box-shadow: 0 0 8px rgba(255,255,255,.8); }
-  .node { position: absolute; pointer-events: auto; cursor: pointer; color: #fff;
-          background: rgba(40, 52, 70, .82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-          border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: .6cqw .9cqw;
-          box-shadow: 0 4px 16px rgba(0,0,0,.35); font-size: max(10px, .75cqw); line-height: 1.35;
-          min-width: 7cqw; transform: translate(-50%, -100%); }
-  .node.panel { transform: none; padding: 1.2cqw 1.5cqw; border-radius: 14px; font-size: max(11px, .95cqw); }
-  .node.panel .big { font-size: max(22px, 2.4cqw); }
-  .title { text-transform: uppercase; letter-spacing: .04em; opacity: .9; display: flex; align-items: center; gap: .4em; font-weight: 600; }
-  .led { width: .6em; height: .6em; border-radius: 50%; display: inline-block; }
-  .big { font-size: max(16px, 1.6cqw); font-weight: 700; }
-  .big .u { font-size: .5em; margin-left: .25em; opacity: .85; }
-  .sub { opacity: .8; font-size: .9em; }
-  .row { display: grid; grid-template-columns: 1.3em 1fr auto; gap: .4em; align-items: center; }
-  .row ha-icon { --mdc-icon-size: 1.1em; }
-  .row .val { font-weight: 700; text-align: right; }
-  .bar { height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; margin-top: .3em; overflow: hidden; }
-  .bar div { height: 100%; transition: width 1s; }
-  .editor { position: absolute; left: 8px; bottom: 8px; max-width: 60%; background: rgba(0,0,0,.8); color: #fff;
-            padding: 8px; border-radius: 8px; font-size: 12px; z-index: 5; }
+
+  .node { position: absolute; pointer-events: auto; cursor: pointer; color: var(--box-fg);
+          background: var(--box-bg); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2);
+          border: 1px solid rgba(255,255,255,.10); border-radius: .75cqw;
+          padding: .65cqw .85cqw .7cqw; box-shadow: 0 .4cqw 1.6cqw rgba(10, 20, 35, .35), inset 0 1px 0 rgba(255,255,255,.06);
+          font-size: max(9px, .68cqw); line-height: 1.3; min-width: 6.5cqw; box-sizing: border-box; }
+  .title { text-transform: uppercase; letter-spacing: .06em; font-weight: 600; font-size: .95em;
+           display: flex; align-items: center; gap: .45em; color: var(--box-sub); white-space: nowrap; }
+  .led { width: .62em; height: .62em; border-radius: 50%; display: inline-block; flex: none;
+         background: var(--c); box-shadow: 0 0 .5em var(--c); }
+  .big { font-size: max(15px, 1.55cqw); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-top: .15em;
+         font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .big .u { font-size: .48em; font-weight: 500; margin-left: .3em; color: var(--box-sub); letter-spacing: 0; }
+  .sub { color: var(--box-sub); font-size: .9em; margin-top: .1em; white-space: nowrap; }
+  .bar { height: .22cqw; min-height: 2px; background: rgba(255,255,255,.12); border-radius: 99px; margin-top: .45em; overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--c); border-radius: 99px; transition: width 1.2s ease; box-shadow: 0 0 .4em var(--c); }
+  .row { display: grid; grid-template-columns: 1.2em auto 1fr; gap: .25em .5em; align-items: center; margin-top: .12em; white-space: nowrap; }
+  .row ha-icon { --mdc-icon-size: 1.05em; display: flex; }
+  .row .val { font-weight: 700; text-align: right; padding-left: 1em; font-variant-numeric: tabular-nums; }
+
+  .node.panel { padding: .7cqw 1cqw; }
+  .node.panel .big { font-size: max(16px, 1.45cqw); }
+
+  .node.pie, .node.stats { padding: 1.1cqw 1.4cqw 1.2cqw; border-radius: 1cqw; font-size: max(10px, .82cqw);
+                           background: rgba(38, 48, 66, .88); }
+  .node.pie .title, .node.stats .title { font-size: 1em; margin-bottom: .8em; color: #e8eef7; letter-spacing: .08em; }
+  .node.pie .title .led, .node.stats .title .led { display: none; }
+  .pie-wrap { display: flex; align-items: center; gap: 1.4cqw; }
+  .pie-svg { width: 7.2cqw; height: 7.2cqw; flex: none; filter: drop-shadow(0 .2cqw .5cqw rgba(0,0,0,.3)); }
+  .pie-svg text { fill: #fff; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .legend { display: grid; gap: .45em; font-size: 1.05em; }
+  .legend > div { display: flex; align-items: center; gap: .5em; white-space: nowrap; }
+  .legend .pct { min-width: 2.8em; font-variant-numeric: tabular-nums; }
+  .stat-row { display: flex; gap: 1.8cqw; }
+  .stat .big { font-size: max(20px, 2.2cqw); font-weight: 600; }
+  .stat .lbl { color: var(--box-sub); font-size: 1em; white-space: nowrap; }
+  .footer { margin-top: 1em; display: flex; gap: 1.2em; color: #e8eef7; font-size: 1em; flex-wrap: wrap; }
+  .footer > span { display: inline-flex; align-items: center; gap: .35em; }
+  .footer ha-icon { --mdc-icon-size: 1.15em; display: flex; }
+
+  @container (max-width: 900px) {
+    .node.low { display: none; }
+    .node { font-size: max(7px, .9cqw); padding: .8cqw 1cqw; }
+    .big { font-size: max(11px, 2cqw); }
+    .sub, .bar { display: none; }
+  }
+  .editor { position: absolute; left: 8px; bottom: 8px; max-width: 60%; background: rgba(0,0,0,.82); color: #fff;
+            padding: 8px 10px; border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; z-index: 5; }
   .editor pre { white-space: pre-wrap; margin: 6px 0; user-select: text; }
   .editor button { margin-right: 6px; }
 `;
@@ -324,8 +500,8 @@ if (!customElements.get("energy-scene-card")) {
   window.customCards.push({
     type: "energy-scene-card",
     name: "Energy Scene",
-    description: "Cartoon scene of your house with live animated energy flows",
+    description: "Illustrated scene of your house with live animated energy flows",
     preview: false,
   });
-  console.info(`%c ENERGY-SCENE-CARD %c ${VERSION} `, "background:#ffca28;color:#000", "background:#333;color:#fff");
+  console.info(`%c ENERGY-SCENE-CARD %c ${VERSION} `, "background:#ffca28;color:#000;font-weight:700", "background:#333;color:#fff");
 }

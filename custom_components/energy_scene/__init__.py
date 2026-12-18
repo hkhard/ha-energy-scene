@@ -28,7 +28,7 @@ SERVICE_SCHEMA = vol.Schema({
     vol.Optional("address"): cv.string,
     vol.Optional("heading"): vol.Coerce(float),
     vol.Optional("extra_prompt"): cv.string,
-    vol.Optional("filename", default="scene.png"): vol.Match(r"^[\w\-.]+\.png$"),
+    vol.Optional("filename", default="scene"): vol.Match(r"^[\w\-]+(\.(png|jpg|webp))?$"),
 })
 
 
@@ -64,7 +64,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             png = await generator.generate(
                 session, conf[CONF_PROVIDER], conf.get(CONF_IMAGE_API_KEY) or gkey,
                 conf.get(CONF_IMAGE_MODEL), prompt, images)
-            fname = call.data["filename"]
+            stem = call.data["filename"].rsplit(".", 1)[0]
+            fname = f"{stem}.{generator.image_ext(png)}"
             await hass.async_add_executor_job(_write_files, out_dir, {fname: png})
             result["image"] = f"/local/energy_scene/{fname}"
             return result

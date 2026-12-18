@@ -88,6 +88,8 @@ async def generate_gemini(s, key, model, prompt, images: dict[str, bytes]) -> by
     body = {"contents": [{"parts": parts}],
             "generationConfig": {"responseModalities": ["IMAGE"],
                                  "imageConfig": {"aspectRatio": "16:9"}}}
+    if "gemini-3" in model:
+        body["generationConfig"]["imageConfig"]["imageSize"] = "2K"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     async with s.post(url, params={"key": key}, json=body,
                       timeout=aiohttp.ClientTimeout(total=300)) as r:
@@ -118,6 +120,15 @@ async def generate_openai(s, key, model, prompt, images: dict[str, bytes]) -> by
         if r.status != 200:
             raise SceneError(f"OpenAI HTTP {r.status}: {str(data)[:300]}")
     return base64.b64decode(data["data"][0]["b64_json"])
+
+
+def image_ext(data: bytes) -> str:
+    """File extension from magic bytes (models may return JPEG or PNG)."""
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return "png"
 
 
 async def generate(s, provider, key, model, prompt, images) -> bytes:

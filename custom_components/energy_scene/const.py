@@ -12,7 +12,7 @@ PROVIDER_OPENAI = "openai"
 PROVIDER_NONE = "none"
 
 DEFAULT_MODELS = {
-    PROVIDER_GEMINI: "gemini-2.5-flash-image",
+    PROVIDER_GEMINI: "gemini-3-pro-image",
     PROVIDER_OPENAI: "gpt-image-1",
 }
 
@@ -20,13 +20,25 @@ OUTPUT_DIR = "www/energy_scene"
 STATIC_URL = "/energy_scene_static"
 CARD_FILE = "energy-scene-card.js"
 
+STYLE_PROMPT = (
+    "Premium stylised 3D diorama illustration, like a high-end architectural visualisation "
+    "crossed with a Pixar / Monument Valley look: soft global illumination, gentle ambient "
+    "occlusion, crisp clean geometry, subtle tilt-shift depth of field, rich but harmonious "
+    "rich harmonious colours, smooth low-poly conifer trees in deep greens, green grassy hills "
+    "with patches of clean snow and soft blue shadows, deep blue water, late-afternoon light "
+    "with a warm sun glow and warmly lit windows, gentle atmospheric haze in the distance. "
+    "Elevated three-quarter aerial view (about 35 degrees), wide 16:9 composition. "
+    "Absolutely no text, labels, logos, UI, watermarks or people."
+)
+
 DEFAULT_PROMPT = (
-    "Create a highly detailed, cheerful, isometric 3D cartoon illustration (clay / low-poly "
-    "toy style, soft lighting, slightly elevated three-quarter view) of THIS exact house, "
-    "based on the attached satellite and street-level photos. Keep the real roof shape, "
-    "roof colour, facade colour, windows, garage, driveway, solar panels and garden layout. "
-    "Place the house in the lower-left part of a wide 16:9 landscape scene, with its "
-    "surroundings simplified: trees, road and neighbouring terrain. Leave calm empty space "
-    "(sky / landscape) in the upper area and the lower-right corner for info overlays. "
-    "No text, no labels, no logos, no people."
+    "Recreate THIS exact house as the hero of the scene, based on the attached satellite "
+    "and street-level photos. Keep the real roof shape and colour, facade material and "
+    "colour, window layout, dormers, garage, driveway, solar panels and garden layout. "
+    "Place the house large and detailed in the lower-left / centre-left of the frame on a "
+    "gently raised plot, surroundings simplified to trees, road and terrain. Around it, in "
+    "the background, show the wider energy system as a miniature landscape: hills with "
+    "wind turbines, power line pylons with cables leading towards the house, a lake or "
+    "river. Keep the upper-right and lower-right areas visually calm for info overlays. "
+    + STYLE_PROMPT
 )

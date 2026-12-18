@@ -22,6 +22,6 @@ generate_scene:
         text:
           multiline: true
     filename:
-      default: scene.png
+      default: scene
       selector:
         text:
