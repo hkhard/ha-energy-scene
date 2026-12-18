@@ -103,7 +103,7 @@ time next to the clock icon in the power system panel tells you how old they are
 
 Collect:
 
-1. The version: **Settings → Devices & services → Energy Scene** (or HACS), or
+1. The version: **Settings → Devices & services → Energy Scene** (or the Marketplace), or
    `git -C /config/energy-scene-src describe --tags` with the script install
 2. The log lines containing `energy_scene`
 3. Your card YAML

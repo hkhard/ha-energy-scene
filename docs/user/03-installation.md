@@ -2,29 +2,35 @@
 
 There are two ways to install. Pick one, not both.
 
-| | HACS (recommended) | Install script |
+| | Marketplace or HACS (recommended) | Install script |
 |---|---|---|
 | Updates | Update button in Home Assistant | One terminal command |
-| Needs | [HACS](https://hacs.xyz/docs/use/) installed | The Terminal & SSH add-on |
+| Needs | Home Assistant 2026.11 or later, or [HACS](https://hacs.xyz/docs/use/) on older versions | The Terminal & SSH add-on |
 
-## 3.1 Install with HACS
+## 3.1 Install from the Marketplace (or HACS)
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=hkhard&repository=ha-energy-scene&category=integration)
+The Marketplace is built into Home Assistant from version 2026.11, under **Settings → Marketplace**.
+It replaces HACS. On older versions, use HACS. The steps are the same.
 
-Click the button above, or do it by hand:
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=hkhard&repository=ha-energy-scene&category=integration)
 
-1. Open **HACS**, then the menu (three dots, top right), then **Custom repositories**.
-2. Repository: `https://github.com/hkhard/ha-energy-scene`. Type: **Integration**. Click **Add**.
-3. Search HACS for **Energy Scene**, open it and click **Download**.
-4. Restart Home Assistant (**Settings → System → Restart**).
-5. Continue with [3.3 Check that it worked](#33-check-that-it-worked).
+Click the button above. It opens the Marketplace, or HACS on older versions, and offers to add
+the repository. Or do it by hand:
+
+1. Search the Marketplace for **Energy Scene**. If it is not listed yet, add it as a custom
+   repository: open the menu (three dots, top right), then **Custom repositories**.
+   Repository: `https://github.com/hkhard/ha-energy-scene`. Type: **Integration**. Click **Add**.
+2. Open **Energy Scene** and click **Download** (or **Install**).
+3. HACS needs a restart (**Settings → System → Restart**). The Marketplace does not on a first
+   install.
+4. Continue with [3.3 Check that it worked](#33-check-that-it-worked).
 
 You do not need to add the card yourself. The integration registers it as a dashboard resource
 when Home Assistant starts.
 
 ## 3.2 Install with the script
 
-Use this if you do not have HACS.
+Use this if you have neither the Marketplace nor HACS, or want to follow the `main` branch.
 
 1. **Settings → Add-ons → Add-on store**, then install **Terminal & SSH**.
 2. Start it, and turn on **Show in sidebar**.
@@ -54,7 +60,7 @@ ha core restart
 </details>
 
 <details>
-<summary>No terminal and no HACS? Copy the folder</summary>
+<summary>No terminal, no Marketplace and no HACS? Copy the folder</summary>
 
 Download the latest release from
 [GitHub releases](https://github.com/hkhard/ha-energy-scene/releases) and copy
@@ -69,8 +75,8 @@ After the restart, go to **Settings → Devices & services → Add integration**
 
 ## Updating
 
-**HACS.** A new version shows up under **Settings → Updates**. Install it and restart Home
-Assistant.
+**Marketplace or HACS.** A new version shows up under **Settings → Updates**. Install it and
+restart Home Assistant when it asks.
 
 **Script.** Run this in the terminal. It pulls the latest version and restarts Home Assistant.
 
@@ -85,16 +91,16 @@ the new card automatically. Your scene, settings and sensors are kept across upd
 To see which version you have, open **Settings → Devices & services → Energy Scene**, or with the
 script install run `git -C /config/energy-scene-src describe --tags`.
 
-## Moving from the script to HACS
+## Moving from the script to the Marketplace or HACS
 
 The script installs a link from `custom_components/energy_scene` to the git checkout. Remove the
-link first, so HACS does not write into the checkout:
+link first, so the Marketplace does not write into the checkout:
 
 ```sh
 rm /config/custom_components/energy_scene     # removes the link only, not your scene
 ```
 
-Then follow [3.1](#31-install-with-hacs). Your scene, settings and sensors are kept. When it works,
+Then follow [3.1](#31-install-from-the-marketplace-or-hacs). Your scene, settings and sensors are kept. When it works,
 delete the checkout:
 
 ```sh

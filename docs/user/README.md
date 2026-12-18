@@ -22,7 +22,7 @@ dashboard. Follow the chapters in order the first time. After that, use them as 
 ## The short version
 
 1. Create a **Google Maps API key** and a **Gemini API key** ([chapter 2](02-api-keys.md)).
-2. Install with **HACS** or the **install script** ([chapter 3](03-installation.md)).
+2. Install from the **Marketplace** (HACS on older versions) or with the **install script** ([chapter 3](03-installation.md)).
 3. Go to **Settings → Devices & services → Add integration → Energy Scene** and follow the
    steps ([chapter 4](04-setup.md)).
 4. Add a card with `type: custom:energy-scene-card` ([chapter 5](05-card.md)).

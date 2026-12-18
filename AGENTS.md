@@ -73,15 +73,17 @@ All four checks must pass before committing. The HA tests take a few seconds.
 
 ## Deployment
 
-The repo `hkhard/ha-energy-scene` is **public** (MIT) and installs as a HACS custom repository
-(`hacs.json`, `brand/icon.png`, sorted `manifest.json`). `.github/workflows/validate.yml` runs
+The repo `hkhard/ha-energy-scene` is **public** (MIT) and installs from the Home Assistant Marketplace
+(the built-in successor of HACS, from 2026.11) as a custom repository (not in the hacs/default catalog yet)
+(`hacs.json`, `brand/icon.png`, sorted `manifest.json` with `categories` and `connectivity`).
+The README part between `ha-marketplace:exclude-start/end` is hidden in the Marketplace. `.github/workflows/validate.yml` runs
 hassfest, the HACS action and the tests on every push. Never commit API keys, coordinates,
 addresses or real photos of the house. Generated illustrations are fine.
 
 Releasing: bump the version in `manifest.json`, `__init__.py` `VERSION`, the card's `VERSION`
 and every `?v=` import (three in the card, one in `layout.js`), and `README.md`. Commit, then `git tag vX.Y.Z && git push origin HEAD
 --tags`. `.github/workflows/release.yml` checks the tag against `manifest.json` and creates the
-GitHub release that HACS offers as an update.
+GitHub release that the Marketplace and HACS offer as an update.
 
 The user's box runs a git checkout updated with `scripts/ha-update.sh` (it may move to HACS).
 After pushing a release, tell the user to update (HACS: Settings → Updates; script:

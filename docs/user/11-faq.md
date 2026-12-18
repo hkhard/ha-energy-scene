@@ -32,8 +32,10 @@ The animation uses CSS and SVG and runs smoothly on recent tablets. On very old 
 One Energy Scene entry per Home Assistant. For a second picture, generate it elsewhere and use
 `images:` on a second card.
 
-**Is it in HACS?**
+**Is it in the Marketplace or HACS?**
 Yes, as a custom repository: `https://github.com/hkhard/ha-energy-scene`, type Integration.
+It is not in the default catalog yet, so it does not show up in search without the link.
+The HACS team reviews new catalog entries slowly, often over months.
 See [chapter 3](03-installation.md).
 
 ## Privacy: what is sent where
@@ -68,7 +70,7 @@ See [chapter 3](03-installation.md).
 3. Remove the resource: **Settings → Dashboards → ⋮ → Resources**, delete
    `/energy_scene_static/energy-scene-card.js`.
 4. Remove the code.
-   - **HACS:** open HACS, find **Energy Scene**, then **⋮ → Remove**.
+   - **Marketplace or HACS:** open it, find **Energy Scene**, then **⋮ → Remove**.
    - **Script:** in the Terminal add-on run
      `rm /config/custom_components/energy_scene && rm -rf /config/energy-scene-src`.
 5. Remove the pictures and source photos in the Terminal add-on, then restart Home Assistant:
