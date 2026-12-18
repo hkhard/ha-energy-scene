@@ -83,6 +83,24 @@ def build_prompt(extra: str | None, has_street: bool) -> str:
     return p
 
 
+def _gemini_error(status: int, data) -> str:
+    """Turn common Gemini API failures into something the user can act on."""
+    err = (data or {}).get("error", {}) if isinstance(data, dict) else {}
+    msg = err.get("message", str(data)[:200])
+    if status == 403:
+        return ("Gemini refused the API key (403). The Google Maps key worked for the photos, but it "
+                "cannot call Gemini. Either enable the 'Generative Language API' for that Google Cloud "
+                "project and allow it in the key's API restrictions, or create a key at "
+                "https://aistudio.google.com/apikey and enter it as 'Image generator API key'. "
+                f"Google said: {msg}")
+    if status == 429:
+        return ("Gemini quota exceeded (429). Image models need billing enabled on the Gemini API "
+                f"project (no free tier for image output). Google said: {msg}")
+    if status == 400 and "API key not valid" in msg:
+        return f"The Gemini API key is not valid. Google said: {msg}"
+    return f"Gemini HTTP {status}: {msg}"
+
+
 async def generate_gemini(s, key, model, prompt, images: dict[str, bytes]) -> bytes:
     parts = [{"text": prompt}] + [
         {"inline_data": {"mime_type": "image/jpeg" if n.endswith("jpg") else "image/png",
@@ -99,7 +117,7 @@ async def generate_gemini(s, key, model, prompt, images: dict[str, bytes]) -> by
                       timeout=aiohttp.ClientTimeout(total=300)) as r:
         data = await r.json()
         if r.status != 200:
-            raise SceneError(f"Gemini HTTP {r.status}: {str(data)[:300]}")
+            raise SceneError(_gemini_error(r.status, data))
     for cand in data.get("candidates", []):
         for part in cand.get("content", {}).get("parts", []):
             inline = part.get("inlineData") or part.get("inline_data")
@@ -217,7 +235,7 @@ async def detect_features(s, key: str, image: bytes, model: str = DETECT_MODEL) 
                       timeout=aiohttp.ClientTimeout(total=180)) as r:
         data = await r.json()
         if r.status != 200:
-            raise SceneError(f"Gemini detect HTTP {r.status}: {str(data)[:300]}")
+            raise SceneError(_gemini_error(r.status, data))
     try:
         text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
         text = text.strip().removeprefix("```json").removesuffix("```").strip()
