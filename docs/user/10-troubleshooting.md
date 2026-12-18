@@ -78,7 +78,7 @@ to pick the right one. Check that its state is a standard condition such as `clo
 
 ## Grid sensors are unavailable
 
-- Statnett's feed may be briefly down. The sensors recover on the next 2-minute poll.
+- Statnett's feed may be briefly down. The sensors recover on the next poll (every minute).
 - Check that Home Assistant can reach `driftsdata.statnett.no`.
 
 ## The house looks wrong

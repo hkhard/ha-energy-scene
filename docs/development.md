@@ -35,7 +35,13 @@ uv run --python 3.13 --with pytest-homeassistant-custom-component \
 
 # syntax check of the card modules
 for f in custom_components/energy_scene/frontend/*.js; do node --check "$f"; done
+
+# card in headless Chrome: live updates, scene.json reload, error isolation, reattach
+sh scripts/test-card.sh
 ```
+
+`tests/frontend/update.html` drives the real card with a fake `hass` and a fake `fetch` for
+`scene.json`, and prints PASS/FAIL lines that `test-card.sh` reads from the dumped DOM.
 
 The HA tests mock `run_pipeline` (no network) and fake `hass.http`, because the real frontend
 component needs the `hass_frontend` package. The grid coordinator is fed from

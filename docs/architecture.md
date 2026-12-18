@@ -3,7 +3,7 @@
 Energy Scene has two halves that meet in one JSON file:
 
 - **Backend**: a Home Assistant custom integration (Python, `custom_components/energy_scene/`).
-  It draws the scene once, at setup or on request, and polls Sweden's grid every 2 minutes.
+  It draws the scene once, at setup or on request, and polls Sweden's grid every minute.
 - **Frontend**: a Lovelace card (plain ES modules, no build step,
   `custom_components/energy_scene/frontend/`). It renders the scene, the boxes and the flows, and
   animates everything from live Home Assistant state.
@@ -18,7 +18,7 @@ flowchart LR
     FLASH[Gemini Flash<br/>feature detection]
   end
   OAI[OpenAI images<br/>optional]
-  STN[Statnett driftsdata<br/>every 2 min]
+  STN[Statnett driftsdata<br/>every minute]
 
   subgraph HA[Home Assistant]
     CF[config_flow.py<br/>setup / reconfigure / preview]
@@ -65,7 +65,7 @@ flowchart LR
 | `generator.py` | HTTP calls: geocoding, Maps/Street View fetch, Gemini and OpenAI image generation, Gemini detection, `normalise_features`, readable error messages | **no** |
 | `const.py` | Keys, defaults, all prompts (`STYLE_PROMPT`, `DEFAULT_PROMPT`, `CLEAN_PROMPT`, `VARIANT_PROMPTS`, `DETECT_PROMPT`), paths | no |
 | `svk.py` | Statnett URLs and pure parsers: `parse_overview`, `parse_flows`, `summarise` | **no** |
-| `statnett.py` | `SwedenGridCoordinator` (DataUpdateCoordinator, 2 min) | yes |
+| `statnett.py` | `SwedenGridCoordinator` (DataUpdateCoordinator, 1 min) | yes |
 | `sensor.py` | `GridSensor` (totals, shares) and `ExchangeSensor` (per country, `links` attribute) on device *Sveriges elsystem* | yes |
 | `files.py` | Registers `/energy_scene_files` once. Called from setup **and** from the config flow, because during the first flow `async_setup` has not run yet | yes |
 | `resource.py` | Adds/updates the card in Lovelace storage-mode resources (`?v=<version>`), removes duplicates, falls back to `add_extra_js_url` in YAML mode | yes |
@@ -160,6 +160,9 @@ coordinates. `write_manifest` also migrates files from older versions out of the
 - `PhysicalFlowMap/GetFlow`: one row per link between bidding zones. `parse_flows` keeps links
   with exactly one Swedish end and aggregates them per neighbour country.
   **Sign convention: positive = export from Sweden.**
+
+Every value carries a `measured_at` attribute (ISO UTC). Flows are per minute, the production
+overview is published per 15 minutes about 30 minutes late, so the two clocks differ.
 
 `summarise` adds import, export, net_export, wind_share and fossil_free_share (nuclear + hydro +
 wind, capped at 100 %). Svenska kraftnät's own Kontrollrummet API is not public; Statnett

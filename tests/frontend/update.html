@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- Headless browser test for live updates of the card. Run: sh scripts/test-card.sh -->
+<html><head><meta charset="utf-8"></head><body><pre id="out"></pre>
+<script type="module">
+const out = document.getElementById("out");
+const results = [];
+const check = (name, ok, detail = "") => results.push(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : " :: " + detail}`);
+window.addEventListener("error", (e) => results.push("FAIL uncaught " + e.message));
+
+// scene.json served by a fake fetch, so the test can change it like a Reconfigure would
+const base = await (await fetch("../../examples/scene/scene.json")).json();
+let manifest = { ...base, entities: { solar_power: "sensor.solar", grid_power: "sensor.grid" },
+  grid: { exchange_no: "sensor.ex_no", production: "sensor.prod", import: "sensor.imp", export: "sensor.exp",
+          consumption: "sensor.cons", net_export: "sensor.net" } };
+const realFetch = window.fetch.bind(window);
+window.fetch = (url, opts) => String(url).startsWith("/test/scene.json")
+  ? Promise.resolve(new Response(JSON.stringify(manifest), { status: 200 }))
+  : realFetch(url, opts);
+const img = (p) => "../../examples/scene/" + p.split("/").pop();
+manifest.images = Object.fromEntries(Object.entries(base.images).map(([k, v]) => [k, img(v)]));
+
+await import("../../custom_components/energy_scene/frontend/energy-scene-card.js");
+const W = (v, u = "W", attrs = {}) => ({ state: String(v), attributes: { unit_of_measurement: u, ...attrs } });
+const states = (v) => ({
+  "sun.sun": { state: "above_horizon", attributes: { elevation: 30 } },
+  "sensor.solar": W(v), "sensor.grid": W(-v / 2), "sensor.battery": W(v / 4),
+  "sensor.ex_no": W(v, "MW"), "sensor.imp": W(1, "MW"), "sensor.exp": W(2, "MW"), "sensor.cons": W(3, "MW"),
+  "sensor.net": W(1, "MW"), "sensor.prod": W(v * 10, "MW", { measured_at: "2026-12-18T16:30:00+00:00" }),
+});
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const text = (card, sel) => [...card.shadowRoot.querySelectorAll(sel)].map((n) => n.textContent.replace(/\s+/g, " ").trim()).join(" / ");
+
+const card = document.createElement("energy-scene-card");
+card.setConfig({ scene: "/test/scene.json", scene_refresh: 1, ambient: { weather_entity: null },
+  // break an early box so its update throws: the boxes after it must keep updating
+  node_overrides: { roof: { share_of: "not-a-list" } } });
+document.body.appendChild(card);
+card.hass = { locale: { language: "en" }, states: states(1000) };
+await sleep(800);
+const a = text(card, ".node");
+check("initial render", /Solar 1\.0 ?kW/.test(a), a);
+
+card.hass = { locale: { language: "en" }, states: states(3000) };
+await sleep(100);
+const b = text(card, ".node");
+check("house box updates", /Solar 3\.0 ?kW/.test(b), b);
+check("country chip updates", /Norway →3\.0 ?GW/.test(b), b);
+check("stats panel updates", /30\.0 ?GW production/.test(b), b);
+check("data time shown", /\d{2}[:.]\d{2}/.test(text(card, ".footer")), text(card, ".footer"));
+check("broken box does not freeze others", b !== a);
+
+// Reconfigure adds a battery sensor: the card must pick it up without a page reload
+manifest = { ...manifest, entities: { ...manifest.entities, battery_power: "sensor.battery" } };
+await sleep(1600);
+const c = text(card, ".node");
+check("scene.json change is picked up", /Battery/.test(c), c);
+card.hass = { locale: { language: "en" }, states: states(4000) };
+await sleep(100);
+check("updates continue after reload", /Solar 4\.0 ?kW/.test(text(card, ".node")), text(card, ".node"));
+
+// detach + reattach like switching dashboard views
+card.remove(); document.body.appendChild(card);
+card.hass = { locale: { language: "en" }, states: states(5000) };
+await sleep(100);
+check("updates after reattach", /Solar 5\.0 ?kW/.test(text(card, ".node")), text(card, ".node"));
+
+out.textContent = results.join("\n") + "\nDONE";
+</script></body></html>

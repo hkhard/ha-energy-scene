@@ -75,3 +75,13 @@ def test_house_photos_and_coordinates_stay_private(tmp_path):
     scene.write_manifest(str(pub), {**m, "location": {"latitude": 1}}, True, str(priv))
     assert "location" not in (pub / "scene.json").read_text()
     assert (priv / f"{m['stem']}-src-old.png").exists() and not (pub / f"{m['stem']}-src-old.png").exists()
+
+
+def test_timestamps_are_iso_utc():
+    o = svk.parse_overview(json.loads((FIX / "overview.json").read_text()))
+    assert o["measured_at"] is None or o["measured_at"].endswith("+00:00")
+    f = svk.parse_flows([{"OutAreaElspotId": "SE3", "InAreaElspotId": "NO1", "Value": 5.0, "MeasureDate": 1797613079000.0}])
+    assert f["flow_measured_at"] == "2026-12-18T16:57:59+00:00"
+    assert svk._iso("2026-12-18T16:30:00.0000000+00:00") == "2026-12-18T16:30:00+00:00"
+    assert svk._iso("2026-12-18T17:30:00+01:00") == "2026-12-18T16:30:00+00:00"
+    assert svk._iso("garbage") is None and svk._iso(None) is None

@@ -118,6 +118,7 @@ does not open more-info while edit mode is on.
 | Option | Default | Meaning |
 |---|---|---|
 | `scene` | `/energy_scene_files/scene.json` | Scene manifest URL |
+| `scene_refresh` | `60` | Seconds between checks for a changed `scene.json` (also checked when the tab becomes visible) |
 | `image` | from scene | Use your own single picture instead |
 | `images` | from scene | `{day: url, dusk: url, night: url}` your own pictures |
 | `aspect_ratio` | from image | Width ÷ height |
@@ -154,6 +155,7 @@ does not open more-info while edit mode is on.
 | `sub_entity`, `sub_prefix`, `sub_unit`, `sub_decimals` | Second value under the main one |
 | `bar_max` | Shows a bar, full at this value |
 | `share_of` | List of entities. The box shows its share of their sum, with a bar |
+| `attribute` + `time: true` | Show an ISO timestamp attribute as local clock time (used for `measured_at`) |
 | `rows` | Lines with `icon`, `color`, `name`, `entity`, `decimals`, `value_color`, `negative_color` |
 | `country` | For `style: border`: `NO`, `FI`, `DK`, `DE`, `PL` or `LT`. Positive value = export (green →), negative = import (red ←) |
 | `segments` | For `style: pie`: list of `{name, entity, color}` |

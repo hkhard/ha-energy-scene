@@ -44,7 +44,11 @@ The card takes its shape from the image (usually 16:9). Force another shape with
 | **Flag chips at the edges** | Power exchange with each neighbour country (see [chapter 6](06-sweden-grid.md)) |
 | **Top right panels** | Spot price, and outdoor temperature (plus wind speed if configured) |
 | **Energy mix pie** | Sweden's production split right now |
-| **Sweden's power system panel** | Production, consumption, net export, fossil-free share, wind share, total export and import |
+| **Sweden's power system panel** | Production, consumption, net export, fossil-free share, wind share, total export and import, and the time of the production data |
+
+The card updates live: values change as soon as Home Assistant gets a new state. If you change
+sensors with **Reconfigure** or redraw the scene, open dashboards pick it up within a minute
+without reloading.
 
 **Click any box** to open the normal Home Assistant more-info dialog for that sensor, with history.
 

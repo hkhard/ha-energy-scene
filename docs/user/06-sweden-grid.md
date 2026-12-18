@@ -1,7 +1,7 @@
 # 6. Sweden's power system
 
 When **Show Sweden's power system** is on (setup step 2), the integration reads Statnett's public
-Nordic *driftsdata* feed every **2 minutes**. Svenska kraftnät's own *Kontrollrummet* map is built
+Nordic *driftsdata* feed every **minute**. Svenska kraftnät's own *Kontrollrummet* map is built
 on the same data. No account or key is needed.
 
 ## The sensors
@@ -30,6 +30,20 @@ the exact IDs on your system.
 
 You can use these sensors anywhere in Home Assistant: history graphs, automations ("start the
 dishwasher when the fossil-free share is above 95 %"), the Energy dashboard and so on.
+
+## How fresh are the numbers?
+
+Statnett publishes two kinds of data at different speeds:
+
+| Data | Updated | Delay |
+|---|---|---|
+| Interconnector flows (the country chips, import, export, net export) | Every minute | About 1 minute |
+| Production, consumption, hydro, wind, nuclear, shares | Every 15 minutes | About 30 minutes |
+
+So the country chips move all the time, while the production boxes and the energy mix change in
+steps every 15 minutes. That is how the source works, not a stuck sensor. Every sensor has a
+**`measured_at`** attribute with the time of its data, and the *Sweden's power system* panel shows
+it next to a clock icon.
 
 ## Reading the picture
 

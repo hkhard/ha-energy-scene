@@ -8,7 +8,7 @@ A Home Assistant custom integration **plus** a Lovelace card:
 
 - The integration turns Google Maps photos of the user's house into an illustrated diorama (Gemini
   or OpenAI). It creates day, dusk and night images, detects features in them and writes
-  `/config/www/energy_scene/scene.json`. It also polls Sweden's grid (Statnett) every 2 minutes
+  `/config/www/energy_scene/scene.json`. It also polls Sweden's grid (Statnett) every minute
   and exposes 18 sensors.
 - The card (`type: custom:energy-scene-card`) renders that scene with live boxes, animated flows
   and ambient animation.
@@ -37,10 +37,11 @@ Read [docs/architecture.md](docs/architecture.md) before changing anything struc
 uv run --with pytest --with aiohttp pytest -q tests/test_pure.py
 uv run --python 3.13 --with pytest-homeassistant-custom-component pytest -q tests/ha -p no:cacheprovider -o asyncio_mode=auto
 for f in custom_components/energy_scene/frontend/*.js; do node --check "$f"; done
+sh scripts/test-card.sh        # headless Chrome: live updates, scene reload, error isolation
 python3 -m http.server 8000   # then open /examples/demo.html for the card
 ```
 
-All three checks must pass before committing. The HA tests take a few seconds.
+All four checks must pass before committing. The HA tests take a few seconds.
 
 ## Rules
 
@@ -89,5 +90,11 @@ and to hard-reload the browser.
 - A Google Maps key often lacks the Generative Language API, which gives a 403 when the image key
   is left blank. `_gemini_error` explains this to the user.
 - Gemini image models have no free tier (429 without billing).
+- A card that throws in one box used to freeze every box after it. `_update` now isolates each
+  node and flow with `_safe`. Keep it that way.
+- `scene.json` changes (Reconfigure, redraw) are picked up by polling it every 60 s and on tab
+  focus. The comparison is on the raw text, so unchanged files do not rebuild the card.
+- Statnett production is per 15 min with a ~30 min lag. Flows are per minute. Do not "fix" the
+  slow production numbers, show `measured_at` instead.
 - Image models like to add turbine blades and smoke back. `CLEAN_PROMPT` removes them, and
   `static_parts` signals when that failed.

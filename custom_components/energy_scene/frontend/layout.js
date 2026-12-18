@@ -179,6 +179,8 @@ export function autoLayout(m, lang = "en", has = () => true) {
       g.wind_share && { icon: "mdi:wind-turbine", color: COLORS.wind, entity: g.wind_share, suffix: T.wind_share, decimals: 0 },
       g.export && { icon: "mdi:arrow-up-bold", color: COLORS.export, entity: g.export, suffix: " " + T.export, power_unit: "GW", decimals: 1 },
       g.import && { icon: "mdi:arrow-down-bold", color: COLORS.import, entity: g.import, suffix: " " + T.import, power_unit: "GW", decimals: 1 },
+      // Statnett publishes production per 15 min with a lag: show when the numbers are from
+      g.production && { icon: "mdi:clock-outline", color: "#b0bec5", entity: g.production, attribute: "measured_at", time: true },
     ].filter(Boolean) });
   }
   return { nodes, flows };

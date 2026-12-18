@@ -17,6 +17,7 @@ from .statnett import NEIGHBOURS, SwedenGridCoordinator
 POWER_KEYS = ["production", "consumption", "hydro", "wind", "nuclear", "thermal", "other",
               "import", "export", "net_export"]
 SHARE_KEYS = ["wind_share", "fossil_free_share"]
+FLOW_KEYS = {"import", "export", "net_export"}  # from the per-minute flow feed, the rest per 15 min
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry,
@@ -64,9 +65,10 @@ class GridSensor(_Base):
 
     @property
     def extra_state_attributes(self):
-        if self._key in ("import", "export", "net_export"):
-            return {"links": (self.coordinator.data or {}).get("links")}
-        return None
+        data = self.coordinator.data or {}
+        if self._key in FLOW_KEYS:
+            return {"links": data.get("links"), "measured_at": data.get("flow_measured_at")}
+        return {"measured_at": data.get("measured_at")}
 
 
 class ExchangeSensor(_Base):
@@ -88,4 +90,5 @@ class ExchangeSensor(_Base):
     def extra_state_attributes(self):
         links = (self.coordinator.data or {}).get("links") or {}
         return {"country": self._country,
-                "links": {k: v for k, v in links.items() if k.split("-")[1].startswith(self._country)}}
+                "links": {k: v for k, v in links.items() if k.split("-")[1].startswith(self._country)},
+                "measured_at": (self.coordinator.data or {}).get("flow_measured_at")}

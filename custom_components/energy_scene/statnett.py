@@ -21,7 +21,7 @@ _LOGGER = logging.getLogger(__name__)
 class SwedenGridCoordinator(DataUpdateCoordinator[dict]):
     def __init__(self, hass: HomeAssistant) -> None:
         super().__init__(hass, _LOGGER, name="Sweden power system",
-                         update_interval=timedelta(minutes=2))
+                         update_interval=timedelta(minutes=1))
         self._session = async_get_clientsession(hass)
 
     async def _async_update_data(self) -> dict:

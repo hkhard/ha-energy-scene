@@ -56,7 +56,7 @@ Home Assistant must be able to reach:
 
 - `maps.googleapis.com` (photos and geocoding)
 - `generativelanguage.googleapis.com` (Gemini) or `api.openai.com` (OpenAI)
-- `driftsdata.statnett.no` (Sweden's grid data, every 2 minutes)
+- `driftsdata.statnett.no` (Sweden's grid data, every minute)
 - `github.com` over SSH (only for installing and updating)
 
 Next: [2. API keys](02-api-keys.md)

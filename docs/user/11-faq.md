@@ -41,7 +41,7 @@ No, the repository is private. Install and update with the scripts ([chapter 3](
 | Your house coordinates (or address) | Google Maps Platform | Each drawing |
 | Satellite and Street View photos of your house, your extra wishes | Google Gemini (or OpenAI) | Each drawing |
 | The finished illustration | Google Gemini (feature detection) | Each drawing |
-| Nothing about you | Statnett | Every 2 minutes (a plain public request) |
+| Nothing about you | Statnett | Every minute (a plain public request) |
 | Your sensor values | Nowhere | They stay in Home Assistant and your browser |
 
 - API keys are stored in Home Assistant's config entry storage (`/config/.storage`), like every

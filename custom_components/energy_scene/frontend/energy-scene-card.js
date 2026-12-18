@@ -3,10 +3,10 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.2";
-import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.2";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.3";
+import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.3";
 
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
@@ -24,23 +24,53 @@ class EnergySceneCard extends HTMLElement {
     this._built = false;
     this._manifest = null;
     this._ambient = this._ambient || new Ambient(this);
-    const sceneUrl = config.scene || (config.image || config.images ? null : DEFAULT_SCENE);
-    if (sceneUrl) this._loadScene(sceneUrl);
+    this._sceneUrl = config.scene || (config.image || config.images ? null : DEFAULT_SCENE);
+    this._sceneText = null;
+    if (this._sceneUrl) this._loadScene(this._sceneUrl);
     else this._manifest = {};
     if (this._hass) { this._build(); this._update(); }
   }
 
-  async _loadScene(url) {
+  connectedCallback() {
+    // HA detaches cards when switching views; pick up where we left off
+    if (this._built && this._ro) {
+      const scene = this.shadowRoot?.querySelector(".scene");
+      if (scene) this._ro.observe(scene);
+    }
+    this._watchScene();
+    if (this._hass) this._update();
+  }
+
+  disconnectedCallback() {
+    this._ro?.disconnect();
+    clearInterval(this._sceneTimer); this._sceneTimer = null;
+    document.removeEventListener("visibilitychange", this._onVisible);
+  }
+
+  /** scene.json changes after Reconfigure (new sensors) or a redraw: reload it without a page refresh. */
+  _watchScene() {
+    if (!this._sceneUrl || this._sceneTimer) return;
+    this._onVisible ||= () => { if (!document.hidden && this._sceneUrl) this._loadScene(this._sceneUrl, true); };
+    this._sceneTimer = setInterval(() => { if (!document.hidden && this._sceneUrl) this._loadScene(this._sceneUrl, true); },
+      (this._config?.scene_refresh ?? 60) * 1000);
+    document.addEventListener("visibilitychange", this._onVisible);
+  }
+
+  async _loadScene(url, quiet = false) {
     try {
       const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const m = await r.json();
+      const text = await r.text();
+      if (quiet && text === this._sceneText) return;  // unchanged: keep the running animation
+      this._sceneText = text;
+      const m = JSON.parse(text);
       const base = url.slice(0, url.lastIndexOf("/") + 1);
       // image urls in scene.json may be relative to the manifest
       m.images = Object.fromEntries(Object.entries(m.images || {}).map(([k, v]) =>
         [k, /^(\/|https?:|data:)/.test(v) ? v : base + v.replace(/^\.\//, "")]));
       this._manifest = m;
     } catch (err) {
+      if (quiet && this._manifest && !this._manifest.error) return;  // keep showing the last good scene
       this._manifest = { error: `Could not load ${url}: ${err.message}. Run the Energy Scene setup or set "image:".` };
     }
     this._built = false;
@@ -90,7 +120,6 @@ class EnergySceneCard extends HTMLElement {
   }
 
   getCardSize() { return 9; }
-  disconnectedCallback() { this._ro?.disconnect(); }
 
   /* ---------------- formatting ---------------- */
   _num(v, dp) {
@@ -113,6 +142,11 @@ class EnergySceneCard extends HTMLElement {
   _fmt(st, o = {}) {
     if (o.attribute && st.s) {
       const a = st.s.attributes[o.attribute];
+      if (o.time) {  // ISO timestamp attribute -> local clock time
+        const d = a ? new Date(a) : null;
+        const lang = this._hass?.locale?.language || navigator.language;
+        return [d && !isNaN(d) ? d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "—", ""];
+      }
       return [typeof a === "number" ? this._num(a, o.decimals ?? 1) : String(a ?? "—"), o.unit ?? ""];
     }
     if (isNaN(st.value)) return [st.s && this._hass.formatEntityState ? this._hass.formatEntityState(st.s) : st.raw, ""];
@@ -330,8 +364,20 @@ class EnergySceneCard extends HTMLElement {
   /* ---------------- live update ---------------- */
   _update() {
     if (!this._built || !this._hass || !this._nodes) return;
-    this._ambient.update(this._hass);
-    this._nodes.forEach((n) => {
+    // one odd entity (missing attribute, text state, ...) must never freeze the rest of the card
+    this._safe("ambient", () => this._ambient.update(this._hass));
+    this._nodes.forEach((n, i) => this._safe(`node ${n.id ?? i}`, () => this._updateNode(n)));
+    this._flows.forEach((f, i) => this._safe(`flow ${f.entity ?? i}`, () => this._updateFlow(f, i)));
+  }
+
+  _safe(what, fn) {
+    try { fn(); } catch (err) {
+      this._warned ||= new Set();
+      if (!this._warned.has(what)) { this._warned.add(what); console.warn(`energy-scene-card: ${what}:`, err); }
+    }
+  }
+
+  _updateNode(n) {
       const el = n._el; if (!el) return;
       const style = n.style || "box";
       if (style === "pie") return this._updatePie(n);
@@ -388,8 +434,6 @@ class EnergySceneCard extends HTMLElement {
         v.textContent = this._fmt(rs, r).join(" ").trim();
         v.style.color = (rs.value < 0 && r.negative_color) || r.value_color || "";
       });
-    });
-    this._flows.forEach((f, i) => this._updateFlow(f, i));
   }
 
   _updatePie(n) {

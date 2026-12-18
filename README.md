@@ -16,7 +16,7 @@ Poland and Lithuania.
   placed automatically from features the AI found in the picture (roof panels, car, charger, pylons,
   turbines, water and more).
 - **Live grid data** from Statnett's Nordic *driftsdata* feed, the same feed that Svenska kraftnät's
-  Kontrollrummet map uses. It updates every 2 minutes and adds 18 sensors.
+  Kontrollrummet map uses. It updates every minute and adds 18 sensors.
 - **Swedish and English** labels follow your Home Assistant language.
 
 ## Quick start
@@ -57,6 +57,6 @@ open http://localhost:8000/examples/demo.html     # controls for sun, weather, w
 
 ## Status
 
-Version **0.3.2**. Private repository, installed with a deploy key (not HACS). Requires Home
+Version **0.3.3**. Private repository, installed with a deploy key (not HACS). Requires Home
 Assistant 2024.11 or newer. Grid data covers Sweden only. The scene itself works anywhere
 Google Maps has imagery.
