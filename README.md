@@ -1,141 +1,62 @@
 # Energy Scene for Home Assistant
 
-![Energy Scene demo](docs/screenshot.jpg)
+![Energy Scene: an illustrated house with live energy flows, Sweden's power system and cross-border exchange](docs/demo.gif)
 
-An illustrated scene of **your own house**, drawn from Google Maps imagery, with live info
-boxes, animated energy flows and a scene that comes alive: day / dusk / night following the
-sun, clouds, snow and rain from your weather entity, spinning wind turbines, smoking chimneys,
-glinting water and falling water at the dam. Sweden's power system and the **import / export
-on every interconnector** (Svenska kraftnät's "Kontrollrummet" data) are shown in the picture.
+**Energy Scene** turns satellite and Street View photos of *your own house* into a polished
+illustrated diorama, then brings it to life on your dashboard. You get live info boxes, animated
+energy flows, a sky that follows the sun from day through dusk to night, real weather (clouds, rain
+and snow), spinning wind turbines, smoking chimneys and glittering water. It also shows **Sweden's
+power system**, with import and export on every interconnector to Norway, Finland, Denmark, Germany,
+Poland and Lithuania.
 
-## What happens during setup
+- **One-click scene generation** during setup. It runs Google Maps photos through Gemini (or
+  OpenAI) to draw day, dusk and night versions. You see a preview and can accept the result, redraw
+  it or move the pin.
+- **Zero-config Lovelace card**: `type: custom:energy-scene-card`. Boxes, leader lines and flows are
+  placed automatically from features the AI found in the picture (roof panels, car, charger, pylons,
+  turbines, water and more).
+- **Live grid data** from Statnett's Nordic *driftsdata* feed, the same feed that Svenska kraftnät's
+  Kontrollrummet map uses. It updates every 2 minutes and adds 18 sensors.
+- **Swedish and English** labels follow your Home Assistant language.
 
-Settings → Devices & services → Add **Energy Scene**:
+## Quick start
 
-1. **API keys** – Google key (Maps Static, Street View Static, Geocoding) and the image
-   generator (Gemini by default; it can reuse the Google key, or OpenAI).
-2. **Your house** – a map pin (defaults to your HA home), optional address, extra wishes for the
-   drawing ("summer", "red barn next to the house", ...), and whether to show Sweden's grid.
-3. **What to show** – optional sensors: solar, grid (+import/−export), battery, EV, house,
-   spot price, outdoor temperature (sensor or weather), local wind speed.
-4. **Drawing** (1–3 min, with a progress screen):
-   satellite + Street View photos → cartoon day scene (`gemini-3-pro-image`, 2K) →
-   an edit that removes turbine blades and smoke (the card animates them) →
-   relit **dusk** and **night** versions with the same composition →
-   feature detection (roof panels, car, charger, windows, turbines, chimneys, water,
-   waterfalls, pylons, where power lines leave the picture, plants).
-5. **Preview** – all three images and what was found. *Use this scene*, *Draw again* (with new
-   wishes) or *Change location*.
+1. **Get API keys.** You need a Google Maps key (Maps Static, Street View Static, Geocoding) and a
+   Gemini key from [AI Studio](https://aistudio.google.com/apikey). See [API keys](docs/user/02-api-keys.md).
+2. **Install.** In the Home Assistant Terminal add-on, run `sh ha-install.sh` (see
+   [Installation](docs/user/03-installation.md)). It sets up a read-only deploy key, clones this
+   private repo and restarts Home Assistant.
+3. **Add the integration.** Go to Settings → Devices & services → Add integration → **Energy Scene**.
+   Enter the keys, place the pin on your house, pick your sensors and wait 1 to 3 minutes for the
+   drawing. Then accept the preview.
+4. **Add the card.** Edit a dashboard → Add card → Manual:
 
-**Reconfigure** on the integration runs the same steps. Tick "Draw a new scene" to redraw, or
-leave it off to just change sensors. The action `energy_scene.generate_scene` redraws from
-automations too.
+   ```yaml
+   type: custom:energy-scene-card
+   ```
 
-Output lives in `/config/www/energy_scene/`: `scene.json` plus the images. Old drafts are deleted.
+   Reload the browser once. The integration registers the card resource for you.
 
-## The card: zero config
+## Documentation
 
-```yaml
-type: custom:energy-scene-card
-```
-
-The integration adds the card to Dashboards → Resources itself (and bumps `?v=` on updates), so
-no manual resource is needed. Reload the browser once after installing. With YAML-mode
-dashboards it injects the script on page load instead.
-
-It reads `/energy_scene_files/scene.json` (served by the integration from `/config/www/energy_scene/`) and lays everything out automatically from the
-detected features: boxes next to the solar roof, car, plants, flows from the pylon that feeds the
-house, Norway's interconnector to the left edge, Finland / Denmark / Germany / Poland / Lithuania
-to the right edge, energy mix pie and "Sveriges elsystem just nu" panel. Labels follow your HA
-language (Swedish or English).
-
-### Sweden's power system
-
-With "Show Sweden's power system" on, the integration polls Statnett's Nordic *driftsdata* feed
-every 2 minutes. That is the feed Svenska kraftnät's Kontrollrummet map uses. The integration
-creates these sensors (MW) on the device *Sveriges elsystem*:
-
-| sensor | meaning |
+| For | Document |
 |---|---|
-| production, consumption, hydro, wind, nuclear, thermal, other | national totals |
-| import, export, net_export | sum over all interconnectors (+ = out of Sweden) |
-| exchange_no / _fi / _dk / _de / _pl / _lt | net export per neighbour, attribute `links` per cable (SE3-NO1, SE4-LT, ...) |
-| wind_share, fossil_free_share | % of production (fossil free counts nuclear + hydro + wind) |
-
-In the picture every neighbour has a flag chip at the image edge with an arrow and MW.
-**Green → means export, red ← means import.** Dots run along the power line in the direction
-the power flows, and the line switches colour when the direction flips.
-
-### Ambient animation
-
-| what | driven by |
-|---|---|
-| day → dusk → night crossfade, window glow | `sun.sun` elevation |
-| clouds, greyer light, snow / rain | `weather.*` state (auto-detected), optional `light_entity` |
-| turbine speed, smoke drift | local wind speed (m/s or km/h) or Sweden's wind power |
-| water glints, waterfall | always on |
-
-Override anything under `ambient:`:
-
-```yaml
-ambient:
-  sun_entity: sun.sun
-  weather_entity: weather.forecast_home
-  light_entity: sensor.solar_power   # compared with light_max * sin(sun elevation) -> overcast
-  light_max: 10000
-  wind_entity: sensor.wind_speed
-  smoke: true
-  turbines: true
-  water: true
-  # elevation: -5   rpm: 12   overcast: 0.6   precipitation: snow   (fixed values for testing)
-```
-
-`ambient: false` turns it all off.
-
-### Manual layout
-
-You can always add or replace things. Coordinates are % of the image. Anchors and path
-points may also be **feature names** from scene.json: `car`, `roof_solar`, `charger`,
-`house_feed`, `pylons.2`, `turbines.0`, `chimneys.1`, `edge_left`, ...
-
-```yaml
-type: custom:energy-scene-card
-entities:            # override / add to the sensors chosen during setup
-  battery_power: sensor.battery_power
-extra_nodes:         # keep the automatic layout and add these
-  - {id: heatpump, title: Värmepump, entity: sensor.heatpump_power, color: "#4dd0e1", x: 8, y: 30, anchor: house}
-extra_flows:
-  - {entity: sensor.heatpump_power, color: "#4dd0e1", path: [grid_entry, house], max: 3000}
-```
-
-Setting `nodes:` / `flows:` replaces the automatic layout completely. See
-[`examples/dashboard.yaml`](examples/dashboard.yaml). `edit_mode: true` lets you click out paths,
-drag boxes and shift+drag anchors, then copy the printed values.
-
-| key | |
-|---|---|
-| `scene` | manifest URL (default `/energy_scene_files/scene.json`) |
-| `image` / `images: {day, dusk, night}` | use your own picture(s) instead |
-| `entities`, `grid` | override the entity mapping from scene.json |
-| `nodes[]` | `id, style (box/panel/pie/stats/border), dock (top-right/bottom-right/...), title, entity, attribute, unit, power_unit, decimals, color, x, y` or `right, bottom`, `anchor, leader, anchor_dot, priority, tap_entity` |
-| box extras | `subtitle, sub_entity, sub_prefix, sub_decimals, sub_unit, bar_max, share_of: [entities], rows[]` |
-| `style: border` | `country: NO/FI/DK/DE/PL/LT` → flag chip, arrow and colour from the sign |
-| `flows[]` | `from, to, path, entity, invert, max, threshold, style: powerline, color, colors: {positive, negative}, dots, dot_size, width, dashed` |
+| **End users** | [User guide (start here)](docs/user/README.md) |
+| | [1. Requirements and costs](docs/user/01-requirements.md) · [2. API keys](docs/user/02-api-keys.md) · [3. Installation and updates](docs/user/03-installation.md) · [4. Setting up your scene](docs/user/04-setup.md) |
+| | [5. The dashboard card](docs/user/05-card.md) · [6. Sweden's power system](docs/user/06-sweden-grid.md) · [7. Animation and weather](docs/user/07-animation.md) · [8. Customising the layout](docs/user/08-customising.md) |
+| | [9. Redrawing and automations](docs/user/09-redraw-automation.md) · [10. Troubleshooting](docs/user/10-troubleshooting.md) · [11. FAQ, privacy and uninstall](docs/user/11-faq.md) |
+| **Developers** | [Architecture](docs/architecture.md) · [Developing](docs/development.md) |
+| **AI coding agents** | [AGENTS.md](AGENTS.md) |
 
 ## Try it without Home Assistant
 
 ```bash
-python3 -m http.server 8000          # repo root
-open http://localhost:8000/examples/demo.html   # sliders for sun, weather, wind
+python3 -m http.server 8000                       # from the repo root
+open http://localhost:8000/examples/demo.html     # controls for sun, weather, wind and grid
 ```
 
-The demo scene in `examples/scene/` was made with the real pipeline
-(`scripts/gen_demo_scene.py`, Gemini key needed). `examples/svk-snapshot.json` is a real
-Svenska kraftnät / Statnett snapshot. `scripts/redetect.py` re-runs only the feature detection.
+## Status
 
-## Tests
-
-```bash
-uv run --with pytest --with aiohttp pytest tests/test_pure.py
-uv run --python 3.13 --with pytest-homeassistant-custom-component pytest tests/ha
-```
+Version **0.3.2**. Private repository, installed with a deploy key (not HACS). Requires Home
+Assistant 2024.11 or newer. Grid data covers Sweden only. The scene itself works anywhere
+Google Maps has imagery.

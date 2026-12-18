@@ -85,8 +85,12 @@ async def run_pipeline(session, *, provider: str, image_key: str, model: str | N
     return result
 
 
-def save_candidate(out_dir: str, url_base: str, result: SceneResult) -> dict:
-    """Write images to disk under a unique stem and return the (not yet active) manifest."""
+def save_candidate(out_dir: str, url_base: str, result: SceneResult, src_dir: str | None = None) -> dict:
+    """Write images to disk under a unique stem and return the (not yet active) manifest.
+
+    out_dir is served without authentication, so the source photos of the house go to the
+    private src_dir (skipped when None) and the coordinates are not put in the manifest.
+    """
     os.makedirs(out_dir, exist_ok=True)
     stem = f"scene-{int(time.time())}{secrets.token_hex(2)}"  # unique per draft
     images = {}
@@ -95,11 +99,13 @@ def save_candidate(out_dir: str, url_base: str, result: SceneResult) -> dict:
         with open(os.path.join(out_dir, name), "wb") as f:
             f.write(data)
         images[kind] = f"{url_base}/{name}"
-    for name, data in result.photos.items():
-        with open(os.path.join(out_dir, f"{stem}-src-{name}"), "wb") as f:
-            f.write(data)
+    if src_dir:
+        os.makedirs(src_dir, exist_ok=True)
+        for name, data in result.photos.items():
+            with open(os.path.join(src_dir, f"{stem}-src-{name}"), "wb") as f:
+                f.write(data)
     return {"version": 1, "generated": int(time.time()), "stem": stem, "images": images,
-            "features": result.features, "location": result.location, "warnings": result.warnings}
+            "features": result.features, "warnings": result.warnings}
 
 
 def read_manifest(out_dir: str) -> dict | None:
@@ -110,22 +116,36 @@ def read_manifest(out_dir: str) -> dict | None:
         return None
 
 
-def write_manifest(out_dir: str, manifest: dict, cleanup: bool = True) -> None:
+def write_manifest(out_dir: str, manifest: dict, cleanup: bool = True, src_dir: str | None = None) -> None:
     """Activate a manifest. Old generated files not referenced any more are removed."""
     os.makedirs(out_dir, exist_ok=True)
+    manifest.pop("location", None)  # versions <= 0.3.1 published the house coordinates here
     tmp = os.path.join(out_dir, MANIFEST + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
     os.replace(tmp, os.path.join(out_dir, MANIFEST))
-    if cleanup and manifest.get("stem"):
-        for name in os.listdir(out_dir):
-            if name.startswith("scene-") and not name.startswith(manifest["stem"] + "-"):
+    for name in os.listdir(out_dir):  # source photos never belong in the public folder
+        if name.startswith("scene-") and "-src-" in name:
+            if src_dir:
+                os.makedirs(src_dir, exist_ok=True)
+                os.replace(os.path.join(out_dir, name), os.path.join(src_dir, name))
+            else:
                 os.remove(os.path.join(out_dir, name))
+    if cleanup and manifest.get("stem"):
+        for d in filter(None, (out_dir, src_dir)):
+            if not os.path.isdir(d):
+                continue
+            for name in os.listdir(d):
+                if name.startswith("scene-") and not name.startswith(manifest["stem"] + "-"):
+                    os.remove(os.path.join(d, name))
 
 
-def discard_candidate(out_dir: str, manifest: dict | None) -> None:
+def discard_candidate(out_dir: str, manifest: dict | None, src_dir: str | None = None) -> None:
     if not manifest or not manifest.get("stem"):
         return
-    for name in os.listdir(out_dir):
-        if name.startswith(manifest["stem"] + "-"):
-            os.remove(os.path.join(out_dir, name))
+    for d in filter(None, (out_dir, src_dir)):
+        if not os.path.isdir(d):
+            continue
+        for name in os.listdir(d):
+            if name.startswith(manifest["stem"] + "-"):
+                os.remove(os.path.join(d, name))

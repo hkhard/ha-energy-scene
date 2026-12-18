@@ -22,7 +22,7 @@ from .files import async_register_files
 from .const import (
     CONF_ADDRESS, CONF_EXTRA_PROMPT, CONF_GOOGLE_API_KEY, CONF_HEADING, CONF_IMAGE_API_KEY,
     CONF_IMAGE_MODEL, CONF_LOCATION, CONF_PROVIDER, CONF_REGENERATE, CONF_SWEDEN_GRID, DOMAIN,
-    HOME_ENTITIES, OUTPUT_DIR, PROVIDER_GEMINI, PROVIDER_NONE, PROVIDER_OPENAI, URL_BASE,
+    HOME_ENTITIES, OUTPUT_DIR, SOURCES_DIR, PROVIDER_GEMINI, PROVIDER_NONE, PROVIDER_OPENAI, URL_BASE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -47,6 +47,10 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @property
     def _out_dir(self) -> str:
         return self.hass.config.path(OUTPUT_DIR)
+
+    @property
+    def _src_dir(self) -> str:
+        return self.hass.config.path(SOURCES_DIR)
 
     # ---------- step 1: keys ----------
     async def async_step_user(self, user_input=None):
@@ -143,7 +147,7 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             heading=d.get(CONF_HEADING),
             extra_prompt=d.get(CONF_EXTRA_PROMPT) or None,
         )
-        return await self.hass.async_add_executor_job(scene.save_candidate, self._out_dir, URL_BASE, result)
+        return await self.hass.async_add_executor_job(scene.save_candidate, self._out_dir, URL_BASE, result, self._src_dir)
 
     # ---------- step 5: preview, accept / redraw ----------
     async def async_step_preview(self, user_input=None):
@@ -153,7 +157,7 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             action = user_input["action"]
             if action == "accept":
                 return await self._finish()
-            await self.hass.async_add_executor_job(scene.discard_candidate, self._out_dir, c)
+            await self.hass.async_add_executor_job(scene.discard_candidate, self._out_dir, c, self._src_dir)
             self._candidate = None
             if action == "redraw":
                 self._data[CONF_EXTRA_PROMPT] = user_input.get(CONF_EXTRA_PROMPT, "")
@@ -188,7 +192,7 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     # ---------- done ----------
     async def _finish(self):
         if self._candidate:
-            await self.hass.async_add_executor_job(scene.write_manifest, self._out_dir, self._candidate)
+            await self.hass.async_add_executor_job(scene.write_manifest, self._out_dir, self._candidate, True, self._src_dir)
         data = {k: v for k, v in self._data.items() if v not in (None, "")}
         if self.source == config_entries.SOURCE_RECONFIGURE:
             return self.async_update_reload_and_abort(self._get_reconfigure_entry(), data=data)

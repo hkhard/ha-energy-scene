@@ -4,8 +4,9 @@
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["http", "frontend", "lovelace"],
-  "documentation": "https://github.com/hkh/ha-energy",
+  "documentation": "https://github.com/hkhard/ha-energy-scene/blob/main/docs/user/README.md",
+  "issue_tracker": "https://github.com/hkhard/ha-energy-scene/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

@@ -3,10 +3,10 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.1";
-import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.1";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.2";
+import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.2";
 
-const VERSION = "0.3.1";
+const VERSION = "0.3.2";
 const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
@@ -63,7 +63,18 @@ class EnergySceneCard extends HTMLElement {
     const has = (e) => !!this._hass?.states?.[e];
     const lang = this._hass?.locale?.language || this._hass?.language || "en";
     const auto = c.nodes || c.flows ? { nodes: [], flows: [] } : autoLayout(m, lang, has);
-    const nodes = [...(c.nodes || auto.nodes), ...(c.extra_nodes || [])].map((n) => ({ ...n, anchor: n.anchor ? resolveRef(n.anchor, f) : null }));
+    const ov = c.node_overrides || {};
+    const nodes = [...(c.nodes || auto.nodes), ...(c.extra_nodes || [])]
+      .filter((n) => ov[n.id] !== false)
+      .map((n) => {
+        const o = ov[n.id];
+        if (!o) return n;
+        const m2 = { ...n, ...o };
+        if (o.x != null && o.right == null) delete m2.right;   // a dragged box gets plain x/y
+        if (o.y != null && o.bottom == null) delete m2.bottom;
+        return m2;
+      })
+      .map((n) => ({ ...n, anchor: n.anchor ? resolveRef(n.anchor, f) : null }));
     const flows = [...(c.flows || auto.flows), ...(c.extra_flows || [])].map((fl) => ({
       ...fl, path: (fl.path || []).map((p) => resolveRef(p, f)).filter(Boolean) }));
     const amb = c.ambient === false ? null : { ...(c.ambient || {}) };
@@ -456,9 +467,9 @@ class EnergySceneCard extends HTMLElement {
     preview.setAttribute("class", "preview");
     root.querySelector("svg.flows").appendChild(preview);
     this._renderEditor = () => {
-      const moved = this._nodes.filter((n) => n._moved)
-        .map((n) => `# ${n.id || n.title}: x: ${n.x}, y: ${n.y}${n.anchor ? `, anchor: [${n.anchor}]` : ""}`).join("\n");
-      pre.textContent = (this._picked.length ? `path: [${this._picked.map((p) => `[${p}]`).join(", ")}]` : "click the image to draw a flow path") + (moved ? "\n" + moved : "");
+      const moved = this._nodes.filter((n) => n._moved && n.id)
+        .map((n) => `  ${n.id}: {x: ${n.x}, y: ${n.y}${n.anchor ? `, anchor: [${n.anchor}]` : ""}}`).join("\n");
+      pre.textContent = (this._picked.length ? `path: [${this._picked.map((p) => `[${p}]`).join(", ")}]` : "click the image to draw a flow path") + (moved ? "\nnode_overrides:\n" + moved : "");
       preview.setAttribute("d", this._picked.length > 1 ? this._pathD(this._picked) : "");
     };
     scene.addEventListener("click", (ev) => {
@@ -510,6 +521,7 @@ class EnergySceneCard extends HTMLElement {
 const STYLE = `
   :host { --box-bg: rgba(44, 54, 72, .86); --box-fg: #f4f7fb; --box-sub: rgba(225, 233, 245, .78); }
   ha-card { overflow: hidden; border-radius: var(--ha-card-border-radius, 12px); }
+  ha-card.flat { background: none; border: none; box-shadow: none; border-radius: 0; }
   .scene { position: relative; width: 100%; container-type: inline-size; user-select: none;
            font-family: Inter, "SF Pro Text", Roboto, system-ui, sans-serif; }
   .err { padding: 16px; color: var(--error-color, #db4437); }

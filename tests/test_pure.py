@@ -59,3 +59,19 @@ def test_normalise_features_converts_yx_to_percent():
 def test_image_ext():
     assert gen.image_ext(b"\xff\xd8\xff\xe0....") == "jpg"
     assert gen.image_ext(b"\x89PNG....") == "png"
+
+
+def test_house_photos_and_coordinates_stay_private(tmp_path):
+    scene = importlib.import_module("energy_scene.scene")
+    pub, priv = tmp_path / "www", tmp_path / "private"
+    res = scene.SceneResult(images={"day": b"\xff\xd8\xff" + b"0" * 10}, features={"house": [1, 2]},
+                            photos={"streetview.jpg": b"x"}, location={"latitude": 59.1, "longitude": 18.2})
+    m = scene.save_candidate(str(pub), "/f", res, str(priv))
+    assert "location" not in m
+    assert not [n for n in __import__("os").listdir(pub) if "-src-" in n]
+    assert (priv / f"{m['stem']}-src-streetview.jpg").exists()
+    # an old public source photo and published coordinates (<= 0.3.1) are migrated away
+    (pub / f"{m['stem']}-src-old.png").write_bytes(b"y")
+    scene.write_manifest(str(pub), {**m, "location": {"latitude": 1}}, True, str(priv))
+    assert "location" not in (pub / "scene.json").read_text()
+    assert (priv / f"{m['stem']}-src-old.png").exists() and not (pub / f"{m['stem']}-src-old.png").exists()

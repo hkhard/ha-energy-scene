@@ -17,6 +17,7 @@ DEFAULT_MODELS = {
 }
 
 OUTPUT_DIR = "www/energy_scene"
+SOURCES_DIR = "energy_scene_sources"  # private: the photos of the house are not served
 STATIC_URL = "/energy_scene_static"
 CARD_FILE = "energy-scene-card.js"
 

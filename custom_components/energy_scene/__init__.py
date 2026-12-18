@@ -19,7 +19,7 @@ from .files import async_register_files
 from .resource import async_register_card
 from .const import (
     CARD_FILE, CONF_GOOGLE_API_KEY, CONF_IMAGE_API_KEY, CONF_IMAGE_MODEL, CONF_LOCATION,
-    CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, STATIC_URL,
+    CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, SOURCES_DIR, STATIC_URL,
     URL_BASE,
 )
 from .statnett import SwedenGridCoordinator
@@ -27,7 +27,7 @@ from .statnett import SwedenGridCoordinator
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR]
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 
 SERVICE_SCHEMA = vol.Schema({
     vol.Optional("latitude"): vol.Coerce(float),
@@ -81,8 +81,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         except generator.SceneError as err:
             raise HomeAssistantError(str(err)) from err
         out_dir = hass.config.path(OUTPUT_DIR)
-        manifest = await hass.async_add_executor_job(scene.save_candidate, out_dir, URL_BASE, result)
-        await hass.async_add_executor_job(scene.write_manifest, out_dir, manifest)
+        src_dir = hass.config.path(SOURCES_DIR)
+        manifest = await hass.async_add_executor_job(scene.save_candidate, out_dir, URL_BASE, result, src_dir)
+        await hass.async_add_executor_job(scene.write_manifest, out_dir, manifest, True, src_dir)
         await _sync_manifest(hass, entry)
         return {"images": manifest["images"], "features": list(manifest["features"]),
                 "warnings": manifest["warnings"]}
@@ -105,7 +106,8 @@ async def _sync_manifest(hass: HomeAssistant, entry: ConfigEntry) -> None:
             grid[ent.translation_key] = ent.entity_id
     manifest["entities"] = {k: entry.data[k] for k in HOME_ENTITIES if entry.data.get(k)}
     manifest["grid"] = grid
-    await hass.async_add_executor_job(scene.write_manifest, out_dir, manifest, False)
+    await hass.async_add_executor_job(scene.write_manifest, out_dir, manifest, False,
+                                      hass.config.path(SOURCES_DIR))
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

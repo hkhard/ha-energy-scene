@@ -1,4 +1,5 @@
-# 1) Zero config: everything comes from /local/energy_scene/scene.json written during setup.
+# 1) Zero config: everything comes from /energy_scene_files/scene.json written during setup.
+#    See docs/user/08-customising.md for every option.
 type: custom:energy-scene-card
 
 # 2) Automatic layout plus your own additions (anchors/paths can use detected feature names):
