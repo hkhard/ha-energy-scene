@@ -92,11 +92,13 @@ to pick the right one. Check that its state is a standard condition such as `clo
 
 Collect:
 
-1. The version: `git -C /config/energy-scene-src describe --tags`
+1. The version: **Settings → Devices & services → Energy Scene** (or HACS), or
+   `git -C /config/energy-scene-src describe --tags` with the script install
 2. The log lines containing `energy_scene`
 3. Your card YAML
 4. A screenshot
 
-Then open an issue in the GitHub repo.
+Then open an [issue on GitHub](https://github.com/hkhard/ha-energy-scene/issues). Do not post
+your API keys, and crop your address out of screenshots.
 
 Next: [11. FAQ, privacy and uninstall](11-faq.md)

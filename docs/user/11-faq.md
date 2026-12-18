@@ -32,8 +32,8 @@ One Energy Scene entry per Home Assistant. For a second picture, generate it els
 `images:` on a second card.
 
 **Is it in HACS?**
-You can add it to HACS as a custom repository once the repository is public. While it is private,
-use the install script. Both are in [chapter 3](03-installation.md).
+Yes, as a custom repository: `https://github.com/hkhard/ha-energy-scene`, type Integration.
+See [chapter 3](03-installation.md).
 
 ## Privacy: what is sent where
 
@@ -66,18 +66,17 @@ use the install script. Both are in [chapter 3](03-installation.md).
 2. **Settings → Devices & services → Energy Scene → ⋮ → Delete.** This removes the sensors.
 3. Remove the resource: **Settings → Dashboards → ⋮ → Resources**, delete
    `/energy_scene_static/energy-scene-card.js`.
-4. In the Terminal add-on:
+4. Remove the code.
+   - **HACS:** open HACS, find **Energy Scene**, then **⋮ → Remove**.
+   - **Script:** in the Terminal add-on run
+     `rm /config/custom_components/energy_scene && rm -rf /config/energy-scene-src`.
+5. Remove the pictures and source photos in the Terminal add-on, then restart Home Assistant:
 
    ```sh
-   rm /config/custom_components/energy_scene          # the link
-   rm -rf /config/energy-scene-src                    # the code
-   rm -rf /config/www/energy_scene                    # the pictures
-   rm -rf /config/energy_scene_sources                # the source photos
-   rm /config/.ssh/energy_scene_deploy*               # the deploy key
+   rm -rf /config/www/energy_scene /config/energy_scene_sources
    ha core restart
    ```
 
-5. On GitHub, delete the deploy key (repo → Settings → Deploy keys).
 6. Optionally delete the API keys in the Google Cloud Console and AI Studio.
 
 Back to the [user guide](README.md).

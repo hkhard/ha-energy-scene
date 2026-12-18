@@ -91,7 +91,7 @@ together, and remember that `layout.js` and `ambient.js` consume the result.
 ## Testing on a real Home Assistant
 
 The owner's box runs the integration from a git checkout (see
-[user guide chapter 3](user/03-installation.md)). After pushing to `main`:
+[user guide chapter 3](user/03-installation.md)), which follows `main`. After pushing:
 
 ```sh
 sh /config/energy-scene-src/scripts/ha-update.sh     # in the HA Terminal add-on
@@ -149,8 +149,21 @@ Useful places on the box:
    git push origin main --tags
    ```
 
-4. Update the box with `ha-update.sh` and verify: setup or Reconfigure preview, the card loads,
-   Resources shows the new `?v=`, and the grid sensors update.
+   `.github/workflows/release.yml` checks that the tag matches `manifest.json` and creates the
+   GitHub release. HACS offers that release as an update. If the workflow did not run (for
+   example when the workflow file and the tag arrive in the same push), create it by hand:
+   `gh release create vX.Y.Z --generate-notes --verify-tag`.
+
+4. Check that the *Validate* workflow is green (hassfest, HACS action, tests).
+5. Update the box (HACS or `ha-update.sh`) and verify: setup or Reconfigure preview, the card
+   loads, Resources shows the new `?v=`, and the grid sensors update.
+
+hassfest can also run locally (Docker, amd64 image):
+
+```bash
+docker run --rm --platform linux/amd64 -v "$PWD":/github/workspace \
+  ghcr.io/home-assistant/hassfest --integration-path /github/workspace/custom_components/energy_scene
+```
 
 ## Debugging tips
 

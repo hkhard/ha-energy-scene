@@ -71,23 +71,19 @@ All four checks must pass before committing. The HA tests take a few seconds.
 
 ## Deployment
 
-The repo is `hkhard/ha-energy-scene`. It is HACS ready (`hacs.json`, `brand/icon.png`, sorted
-`manifest.json`, `.github/workflows/validate.yml` runs hassfest, the HACS action and the tests).
-HACS only works when the repo is public.
+The repo `hkhard/ha-energy-scene` is **public** (MIT) and installs as a HACS custom repository
+(`hacs.json`, `brand/icon.png`, sorted `manifest.json`). `.github/workflows/validate.yml` runs
+hassfest, the HACS action and the tests on every push. Never commit API keys, coordinates,
+addresses or real photos of the house. Generated illustrations are fine.
 
 Releasing: bump the version in `manifest.json`, `__init__.py` `VERSION`, the card's `VERSION`
 and both `?v=` imports, and `README.md`. Commit, then `git tag vX.Y.Z && git push origin HEAD
 --tags`. `.github/workflows/release.yml` checks the tag against `manifest.json` and creates the
 GitHub release that HACS offers as an update.
 
-The user's box currently pulls with a read-only deploy key and `scripts/ha-update.sh`. After
-pushing a fix, tell the user to run:
-
-```sh
-sh /config/energy-scene-src/scripts/ha-update.sh
-```
-
-and to hard-reload the browser.
+The user's box runs a git checkout updated with `scripts/ha-update.sh` (it may move to HACS).
+After pushing a release, tell the user to update (HACS: Settings → Updates; script:
+`sh /config/energy-scene-src/scripts/ha-update.sh`), restart, and hard-reload the browser.
 
 ## Gotchas learned the hard way
 

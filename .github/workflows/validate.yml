@@ -15,7 +15,7 @@ jobs:
       - uses: home-assistant/actions/hassfest@master
 
   hacs:
-    # The HACS action refuses private repositories. It runs once the repo is public.
+    # The HACS action refuses private repositories, so it is skipped if the repo goes private again.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:

@@ -3,10 +3,10 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.4";
-import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.4";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.5";
+import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.5";
 
-const VERSION = "0.3.4";
+const VERSION = "0.3.5";
 const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };

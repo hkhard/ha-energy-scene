@@ -1,5 +1,10 @@
 # Energy Scene for Home Assistant
 
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![Validate](https://github.com/hkhard/ha-energy-scene/actions/workflows/validate.yml/badge.svg)](https://github.com/hkhard/ha-energy-scene/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/hkhard/ha-energy-scene)](https://github.com/hkhard/ha-energy-scene/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 ![Energy Scene: an illustrated house with live energy flows, Sweden's power system and cross-border exchange](docs/demo.gif)
 
 **Energy Scene** turns satellite and Street View photos of *your own house* into a polished
@@ -23,9 +28,12 @@ Poland and Lithuania.
 
 1. **Get API keys.** You need a Google Maps key (Maps Static, Street View Static, Geocoding) and a
    Gemini key from [AI Studio](https://aistudio.google.com/apikey). See [API keys](docs/user/02-api-keys.md).
-2. **Install.** Add this repo to HACS as a custom repository (type Integration), or run
-   `sh ha-install.sh` in the Terminal add-on while the repo is private. See
-   [Installation](docs/user/03-installation.md).
+2. **Install.** In HACS: **⋮ → Custom repositories**, add `https://github.com/hkhard/ha-energy-scene`
+   as type **Integration**, download **Energy Scene** and restart Home Assistant.
+
+   [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=hkhard&repository=ha-energy-scene&category=integration)
+
+   No HACS? See the install script in [Installation](docs/user/03-installation.md).
 3. **Add the integration.** Go to Settings → Devices & services → Add integration → **Energy Scene**.
    Enter the keys, place the pin on your house, pick your sensors and wait 1 to 3 minutes for the
    drawing. Then accept the preview.
@@ -57,6 +65,6 @@ open http://localhost:8000/examples/demo.html     # controls for sun, weather, w
 
 ## Status
 
-Version **0.3.4**. Installs with HACS (custom repository) or the install script. Requires Home
+Version **0.3.5**. Installs with HACS (custom repository) or the install script. Requires Home
 Assistant 2024.11 or newer. Grid data covers Sweden only. The scene itself works anywhere
 Google Maps has imagery.
