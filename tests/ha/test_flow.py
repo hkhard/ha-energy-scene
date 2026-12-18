@@ -60,6 +60,9 @@ async def test_full_setup_generates_previews_and_creates_entry(hass):
         assert r["type"] == FlowResultType.FORM and r["step_id"] == "preview"
         assert r["description_placeholders"]["day"].startswith("/energy_scene_files/scene-")
         assert r["description_placeholders"]["day"].endswith("-day.jpg")
+        # the preview URLs must be served already, before the entry (and async_setup) exists
+        served = [c.url_path for call in hass.http.async_register_static_paths.call_args_list for c in call.args[0]]
+        assert "/energy_scene_files" in served
         r = await hass.config_entries.flow.async_configure(r["flow_id"], {"action": "accept"})
     assert r["type"] == FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()

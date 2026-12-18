@@ -18,6 +18,7 @@ from homeassistant.helpers.selector import (
 )
 
 from . import generator, scene
+from .files import async_register_files
 from .const import (
     CONF_ADDRESS, CONF_EXTRA_PROMPT, CONF_GOOGLE_API_KEY, CONF_HEADING, CONF_IMAGE_API_KEY,
     CONF_IMAGE_MODEL, CONF_LOCATION, CONF_PROVIDER, CONF_REGENERATE, CONF_SWEDEN_GRID, DOMAIN,
@@ -127,6 +128,7 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_show_progress_done(next_step_id="preview")
 
     async def _generate(self) -> dict:
+        await async_register_files(self.hass)  # preview images must be served before setup ran
         d = self._data
         loc = d.get(CONF_LOCATION) or {}
         result = await scene.run_pipeline(

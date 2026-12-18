@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import generator, scene
+from .files import async_register_files
 from .const import (
     CARD_FILE, CONF_GOOGLE_API_KEY, CONF_IMAGE_API_KEY, CONF_IMAGE_MODEL, CONF_LOCATION,
     CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, STATIC_URL,
@@ -40,12 +41,8 @@ SERVICE_SCHEMA = vol.Schema({
 async def async_setup(hass: HomeAssistant, config) -> bool:
     """Serve and auto-load the Lovelace card."""
     path = os.path.join(os.path.dirname(__file__), "frontend")
-    out_dir = hass.config.path(OUTPUT_DIR)
-    await hass.async_add_executor_job(lambda: os.makedirs(out_dir, exist_ok=True))
-    await hass.http.async_register_static_paths([
-        StaticPathConfig(STATIC_URL, path, False),
-        StaticPathConfig(URL_BASE, out_dir, False),
-    ])
+    await hass.http.async_register_static_paths([StaticPathConfig(STATIC_URL, path, False)])
+    await async_register_files(hass)
     add_extra_js_url(hass, f"{STATIC_URL}/{CARD_FILE}?v={VERSION}")
     return True
 
