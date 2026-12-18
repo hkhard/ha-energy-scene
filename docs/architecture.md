@@ -3,7 +3,8 @@
 Energy Scene has two halves that meet in one JSON file:
 
 - **Backend**: a Home Assistant custom integration (Python, `custom_components/energy_scene/`).
-  It draws the scene once, at setup or on request, and polls Sweden's grid every minute.
+  It draws the scene once, at setup or on request, and polls one country's power system from a
+  free public source (every 1 to 10 minutes).
 - **Frontend**: a Lovelace card (plain ES modules, no build step,
   `custom_components/energy_scene/frontend/`). It renders the scene, the boxes and the flows, and
   animates everything from live Home Assistant state.
@@ -18,14 +19,14 @@ flowchart LR
     FLASH[Gemini Flash<br/>feature detection]
   end
   OAI[OpenAI images<br/>optional]
-  STN[Statnett driftsdata<br/>every minute]
+  STN[Statnett driftsdata / RTE eCO2mix /<br/>Energy-Charts]
 
   subgraph HA[Home Assistant]
     CF[config_flow.py<br/>setup / reconfigure / preview]
     SVC[generate_scene action]
     PIPE[scene.py run_pipeline]
     GEN[generator.py]
-    COORD[statnett.py coordinator]
+    COORD[grid.py coordinator]
     SENS[sensor.py<br/>18 sensors]
     FILES[(www/energy_scene<br/>scene.json + images)]
     SRC[(energy_scene_sources<br/>private photos)]
@@ -64,9 +65,11 @@ flowchart LR
 | `scene.py` | `run_pipeline` (photos → day → clean-up → dusk/night + detection), `save_candidate`, `write_manifest`, `discard_candidate`, `read_manifest` | **no** |
 | `generator.py` | HTTP calls: geocoding, Maps/Street View fetch, Gemini and OpenAI image generation, Gemini detection, `normalise_features`, readable error messages | **no** |
 | `const.py` | Keys, defaults, all prompts (`STYLE_PROMPT`, `DEFAULT_PROMPT`, `CLEAN_PROMPT`, `VARIANT_PROMPTS`, `DETECT_PROMPT`), paths | no |
-| `svk.py` | Statnett URLs and pure parsers: `parse_overview`, `parse_flows`, `summarise` | **no** |
-| `statnett.py` | `SwedenGridCoordinator` (DataUpdateCoordinator, 1 min) | yes |
-| `sensor.py` | `GridSensor` (totals, shares) and `ExchangeSensor` (per country, `links` attribute) on device *Sveriges elsystem* | yes |
+| `countries.py` | Country tables: names (en/sv), which source serves which country, poll intervals, known neighbours, name aliases | **no** |
+| `svk.py` | Statnett URLs and pure parsers: `parse_overview`, `parse_flows(rows, home)`, and `summarise` used by every source | **no** |
+| `sources.py` | Pure parsers for Energy-Charts (`parse_energy_charts_power`, `parse_energy_charts_flows`) and RTE (`parse_rte`) | **no** |
+| `grid.py` | `GridCoordinator(hass, country)`: picks the source, polls it, keeps the last good data on a failed poll | yes |
+| `sensor.py` | `GridSensor` (totals, shares, only the production types the country reports) and `ExchangeSensor` (one per neighbour, `translation_key` `exchange` with a `{country}` placeholder) | yes |
 | `files.py` | Registers `/energy_scene_files` once. Called from setup **and** from the config flow, because during the first flow `async_setup` has not run yet | yes |
 | `resource.py` | Adds/updates the card in Lovelace storage-mode resources (`?v=<version>`), removes duplicates, falls back to `add_extra_js_url` in YAML mode | yes |
 
@@ -141,32 +144,52 @@ coordinates. `write_manifest` also migrates files from older versions out of the
   },
   "warnings": ["night: Gemini HTTP 500: ..."],
   "entities": { "solar_power": "sensor.solar", "grid_power": "sensor.grid", ... },   // from the config entry
-  "grid": { "production": "sensor.sveriges_elsystem_production", "exchange_no": "...", ... }
+  "grid": { "production": "sensor.sveriges_elsystem_production", "exchange_no": "...", ... },
+  "grid_country": "SE"                                         // null when no country is chosen
 }
 ```
 
 - The detection model returns `[y, x]` normalised to 0 to 1000 (Gemini's native box format).
   `normalise_features` converts to `[x, y]` percent and validates shapes.
 - `entities` and `grid` are written by `_sync_manifest` on every entry setup, so changing sensors
-  in Reconfigure does not need a redraw. `grid` maps each sensor's `translation_key` to its
-  entity id, so renamed entities keep working.
+  in Reconfigure does not need a redraw. `grid` maps each sensor's key (its unique id
+  without the `<entry_id>_<country>_` prefix) to its entity id, so renamed entities keep working.
 
-## Sweden's grid data
+## Grid data
 
-`svk.py` calls two Statnett endpoints:
+The country is the config entry's `grid_country` (lower-case code, or `none`). Entries from 0.3.x
+have `sweden_grid: true/false` instead and are read as `se` or `none`. `countries.PROVIDERS` maps
+each country to one source:
 
-- `ProductionConsumption/GetLatestDetailedOverview`: per-country columns. `parse_overview`
-  picks the `SE` column (production, consumption, nuclear, hydro, wind, thermal, not specified).
-- `PhysicalFlowMap/GetFlow`: one row per link between bidding zones. `parse_flows` keeps links
-  with exactly one Swedish end and aggregates them per neighbour country.
-  **Sign convention: positive = export from Sweden.**
+| Source | Countries | Endpoints | Poll |
+|---|---|---|---|
+| Statnett | SE NO FI DK EE LV LT | `ProductionConsumption/GetLatestDetailedOverview` (one column per country) and `PhysicalFlowMap/GetFlow` (one row per link between bidding zones) | 60 s |
+| RTE eCO2mix | FR | ODRE dataset `eco2mix-national-tr`, newest 8 quarter hours | 300 s |
+| Energy-Charts | DE NL BE AT CH CZ PL IT ES PT IE GB SK HU SI HR RO BG GR LU | `/public_power` and `/cbpf` for the last 12 hours | 600 s |
 
-Every value carries a `measured_at` attribute (ISO UTC). Flows are per minute, the production
-overview is published per 15 minutes about 30 minutes late, so the two clocks differ.
+Every parser returns the same shape: `production`, `consumption`, the production types it knows
+(`hydro`, `wind`, `solar`, `nuclear`, `fossil`, `thermal`, `other`, in MW), `measured_at`,
+`countries` (net exchange per neighbour), `links`, `import`, `export`, `net_export` and
+`flow_measured_at`. `summarise` adds `wind_share` and `fossil_free_share`.
 
-`summarise` adds import, export, net_export, wind_share and fossil_free_share (nuclear + hydro +
-wind, capped at 100 %). Svenska kraftnät's own Kontrollrummet API is not public; Statnett
-publishes the same Nordic operational data openly.
+**Sign convention: positive = export from the home country.** RTE and Energy-Charts use the
+opposite sign and are flipped. Energy-Charts reports GW and is converted to MW.
+
+Source quirks the parsers handle:
+
+- Statnett calls the North Sea Link end `EN`. It is mapped to `GB`. Internal links (DK1-DK2) are
+  skipped.
+- RTE reports Germany and Belgium as one border. It becomes the pseudo country `DEBE`, drawn with
+  both flags.
+- Energy-Charts' newest step is often unfinished. For production, a step needs 60 % of the
+  series, a load value and totals below 150 GW (Poland once reported 800 GW of gas). For flows,
+  unfinished borders read exactly 0.0, so the newest step with as many non-zero borders as the
+  hour before it is used.
+- Energy-Charts rate-limits (HTTP 429). The coordinator keeps the last good data when a poll fails,
+  so the sensors do not flap to *unavailable*.
+
+Sensor unique ids are `<entry_id>_<country>_<key>`, so Sweden keeps the ids from 0.3.x. When the
+country changes, `_remove_other_country_entities` deletes the old country's entities.
 
 ## Frontend modules
 

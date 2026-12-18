@@ -3,10 +3,10 @@
  * leader lines and animated energy flows.
  * All coordinates are percentages (0-100) of the image width / height.
  */
-import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.3.5";
-import { autoLayout, resolveRef, FLAGS, COLORS } from "./layout.js?v=0.3.5";
+import { Ambient, AMBIENT_CSS, AMBIENT_DEFS } from "./ambient.js?v=0.4.0";
+import { autoLayout, resolveRef, flagSvg, COLORS, WIND_MAX } from "./layout.js?v=0.4.0";
 
-const VERSION = "0.3.5";
+const VERSION = "0.4.0";
 const DEFAULT_SCENE = "/energy_scene_files/scene.json";
 const SVGNS = "http://www.w3.org/2000/svg";
 const POWER = { W: 1, kW: 1e3, MW: 1e6, GW: 1e9 };
@@ -87,7 +87,7 @@ class EnergySceneCard extends HTMLElement {
   _compose() {
     const c = this._config, m0 = this._manifest || {};
     // card config may add or override the entity mapping from scene.json
-    const m = { ...m0, entities: { ...(m0.entities || {}), ...(c.entities || {}) }, grid: { ...(m0.grid || {}), ...(c.grid || {}) } };
+    const m = { ...m0, grid_country: c.grid_country || m0.grid_country, entities: { ...(m0.entities || {}), ...(c.entities || {}) }, grid: { ...(m0.grid || {}), ...(c.grid || {}) } };
     const f = m.features || {};
     const images = c.images || (c.image ? { day: c.image } : m.images || {});
     const has = (e) => !!this._hass?.states?.[e];
@@ -111,6 +111,7 @@ class EnergySceneCard extends HTMLElement {
     if (amb) {
       const e = m.entities || {}, g = m.grid || {};
       amb.wind_entity ??= e.wind_speed || g.wind;
+      if (amb.wind_entity === g.wind) amb.wind_max ??= WIND_MAX[(m.grid_country || "SE").toUpperCase()];
       if (amb.weather_entity === undefined) {
         amb.weather_entity = e.outdoor_temperature?.startsWith("weather.") ? e.outdoor_temperature
           : Object.keys(this._hass?.states || {}).find((k) => k.startsWith("weather."));
@@ -313,7 +314,7 @@ class EnergySceneCard extends HTMLElement {
   _nodeHtml(n, style) {
     const title = n.title ? `<div class="title"><span class="led"></span>${esc(n.title)}</div>` : "";
     if (style === "border") {
-      return `<span class="flag">${FLAGS[n.country] || ""}</span><span class="bname">${esc(n.title || n.country)}</span>
+      return `<span class="flag">${flagSvg(n.country)}</span><span class="bname">${esc(n.title || n.country)}</span>
         <span class="arrow"></span><span class="v"></span><span class="u"></span>`;
     }
     if (style === "pie") {
@@ -607,7 +608,8 @@ const STYLE = `
   .node.border { display: flex; align-items: center; gap: .45em; padding: .35cqw .6cqw; min-width: 0;
                  border-radius: 99px; font-size: max(9px, .72cqw); white-space: nowrap; }
   .node.border .flag { display: inline-flex; width: 1.6em; height: 1.1em; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.25); }
-  .node.border .flag svg { width: 100%; height: 100%; }
+  .node.border .flag svg { flex: 1 1 0; min-width: 0; width: 100%; height: 100%; }
+  .node.border .flag:has(svg + svg) { width: 3.2em; gap: 1px; }
   .node.border .bname { color: var(--box-sub); font-weight: 600; }
   .node.border .arrow { font-weight: 800; }
   .node.border .v { font-weight: 700; font-variant-numeric: tabular-nums; }

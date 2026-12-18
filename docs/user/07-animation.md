@@ -9,7 +9,7 @@ each effect and how to adjust it.
 | Warm glowing windows at night | Sun elevation | `sun.sun` |
 | Clouds and a greyer, flatter light | Weather condition, optionally your solar production | First `weather.*` entity, or the one you picked as outdoor temperature |
 | Snow or rain | Weather condition (`snowy`, `rainy`, `pouring`, `hail` and so on) | Same weather entity |
-| Wind turbine rotor speed | Local wind speed, otherwise Sweden's wind production | Wind sensor from setup, otherwise the *Wind power* sensor |
+| Wind turbine rotor speed | Local wind speed, otherwise your country's wind production | Wind sensor from setup, otherwise the *Wind power* sensor |
 | Chimney smoke drift | Same as the turbines | |
 | Glinting water, falling water at the dam | Always on | |
 
@@ -38,7 +38,7 @@ ambient:
 | `sun_entity` | `sun.sun` | Entity with an `elevation` attribute |
 | `weather_entity` | auto | Weather entity for clouds, rain and snow. `null` disables weather |
 | `wind_entity` | auto | Local wind speed (m/s, km/h) or a power sensor (W to GW). A power sensor is compared with `wind_max` |
-| `wind_max` | `16000` | MW that counts as full speed when `wind_entity` is a power sensor (Sweden's installed wind is roughly 16 GW) |
+| `wind_max` | your country's installed wind (Sweden 17000, Germany 75000, ...) | MW that counts as full speed when `wind_entity` is a power sensor. Without a known country: 16000 |
 | `rpm` | live | Fixed rotor speed. Without any wind data the rotors turn at 9 rpm |
 | `speedup` | `1` | Multiply the rotor speed for a livelier picture |
 | `rotor_squash` | `0.92` | Horizontal squash of the rotors to match the drawing's perspective |

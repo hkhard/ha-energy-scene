@@ -7,7 +7,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 
-from custom_components.energy_scene import svk
+from custom_components.energy_scene import sources, svk
 from custom_components.energy_scene.const import DOMAIN
 from custom_components.energy_scene.scene import SceneResult
 
@@ -15,9 +15,22 @@ FIX = pathlib.Path(__file__).parents[1] / "fixtures"
 JPEG = b"\xff\xd8\xff\xe0" + b"0" * 100
 
 
-def grid_data():
-    return svk.summarise(svk.parse_overview(json.loads((FIX / "overview.json").read_text())),
-                         svk.parse_flows(json.loads((FIX / "flow.json").read_text())))
+def _fx(name):
+    return json.loads((FIX / name).read_text())
+
+
+def grid_data(country="SE"):
+    if country == "FR":
+        r = sources.parse_rte(_fx("rte.json"))
+        return svk.summarise(r, r)
+    if country == "DE":
+        return svk.summarise(sources.parse_energy_charts_power(_fx("ec_power_de.json")),
+                             sources.parse_energy_charts_flows(_fx("ec_cbpf_de.json"), "DE"))
+    return svk.summarise(svk.parse_overview(_fx("overview.json"), country), svk.parse_flows(_fx("flow.json"), country))
+
+
+async def _fake_fetch(self):
+    return grid_data(self.country)
 
 
 async def fake_pipeline(*args, **kwargs):
@@ -33,8 +46,7 @@ def no_frontend(hass):
     hass.config.components.update({"frontend", "http", "lovelace"})
     hass.http = MagicMock(async_register_static_paths=AsyncMock())
     with patch("custom_components.energy_scene.async_register_card"), \
-         patch("custom_components.energy_scene.statnett.SwedenGridCoordinator._async_update_data",
-               side_effect=lambda *a: grid_data()):
+         patch("custom_components.energy_scene.grid.GridCoordinator._fetch", _fake_fetch):
         yield
 
 
@@ -43,7 +55,7 @@ async def _run_flow(hass, flow_id, entities):
         "google_api_key": "g", "image_provider": "gemini"})
     assert r["step_id"] == "location"
     r = await hass.config_entries.flow.async_configure(flow_id, {
-        "location": {"latitude": 59.3, "longitude": 18.0, "radius": 40}, "sweden_grid": True})
+        "location": {"latitude": 59.3, "longitude": 18.0, "radius": 40}, "grid_country": "se"})
     assert r["step_id"] == "entities"
     return await hass.config_entries.flow.async_configure(flow_id, entities)
 
@@ -117,3 +129,55 @@ async def test_generation_error_offers_retry(hass):
         await hass.async_block_till_done()
         r = await hass.config_entries.flow.async_configure(r["flow_id"])
     assert r["step_id"] == "failed" and r["description_placeholders"]["error"] == "quota exceeded"
+
+
+async def _setup(hass, data):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.energy_scene import scene
+    out = hass.config.path("www/energy_scene")
+    await hass.async_add_executor_job(scene.write_manifest, out, {"images": {"day": "/x.jpg"}, "features": {}}, True, None)
+    entry = MockConfigEntry(domain=DOMAIN, data={"google_api_key": "g", "image_provider": "none", **data})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry, json.loads(pathlib.Path(out, "scene.json").read_text())
+
+
+async def test_old_sweden_entries_keep_their_sensor_ids(hass):
+    from homeassistant.helpers import entity_registry as er
+    entry, manifest = await _setup(hass, {"sweden_grid": True})  # saved by 0.3.x
+    assert manifest["grid_country"] == "SE"
+    reg = er.async_get(hass)
+    assert reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_se_exchange_no") == manifest["grid"]["exchange_no"]
+    assert reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_se_production") == manifest["grid"]["production"]
+    assert "fossil" not in manifest["grid"] and "thermal" in manifest["grid"]
+
+
+async def test_switching_country_replaces_the_sensors(hass):
+    from homeassistant.helpers import entity_registry as er
+    entry, manifest = await _setup(hass, {"grid_country": "se"})
+    old = manifest["grid"]["exchange_no"]
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "grid_country": "fr"})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    manifest = json.loads(pathlib.Path(hass.config.path("www/energy_scene/scene.json")).read_text())
+    assert manifest["grid_country"] == "FR"
+    assert {"exchange_debe", "exchange_gb", "nuclear", "fossil", "solar"} <= set(manifest["grid"])
+    assert "exchange_no" not in manifest["grid"]
+    assert er.async_get(hass).async_get(old) is None  # Swedish sensors are removed, not left unavailable
+    assert float(hass.states.get(manifest["grid"]["nuclear"]).state) > 20000
+    assert float(hass.states.get(manifest["grid"]["exchange_debe"]).state) != 0
+
+
+async def test_germany_from_energy_charts_has_no_nuclear_sensor(hass):
+    entry, manifest = await _setup(hass, {"grid_country": "de"})
+    assert manifest["grid_country"] == "DE"
+    assert "nuclear" not in manifest["grid"] and "fossil" in manifest["grid"]
+    assert {"exchange_fr", "exchange_nl", "exchange_cz"} <= set(manifest["grid"])
+    st = hass.states.get(manifest["grid"]["exchange_fr"])
+    assert float(st.state) == -3959.0 and st.attributes["measured_at"] == "2026-12-18T15:30:00+00:00"
+
+
+async def test_no_grid_country_means_no_sensors(hass):
+    entry, manifest = await _setup(hass, {"grid_country": "none"})
+    assert manifest["grid"] == {} and manifest["grid_country"] is None

@@ -41,8 +41,10 @@ entities:
 
 Keys: `solar_power`, `grid_power`, `battery_power`, `battery_soc`, `ev_power`, `house_power`,
 `spot_price`, `outdoor_temperature`, `wind_speed`. Grid sensors can be overridden the same way
-under `grid:` (keys `production`, `consumption`, `hydro`, `wind`, `nuclear`, `other`, `import`,
-`export`, `net_export`, `wind_share`, `fossil_free_share`, `exchange_no` ... `exchange_lt`).
+under `grid:` (keys `production`, `consumption`, `hydro`, `wind`, `solar`, `nuclear`, `fossil`,
+`thermal`, `other`, `import`, `export`, `net_export`, `wind_share`, `fossil_free_share`, and
+`exchange_` plus the lower-case country code, for example `exchange_no` or `exchange_debe`).
+`grid_country: FR` changes the panel title, the flags and which neighbour goes on the left edge.
 
 ### Move or hide an automatic box
 
@@ -55,9 +57,9 @@ Every automatic box has an id:
 | `battery` | Battery |
 | `home` | Home summary |
 | `price`, `weather` | Top right panels |
-| `se_wind`, `se_hydro`, `se_nuclear`, `se_other` | National production boxes |
-| `b_no`, `b_fi`, `b_dk`, `b_de`, `b_pl`, `b_lt` | Country chips |
-| `mix`, `system` | Energy mix pie, Sweden's power system panel |
+| `se_wind`, `se_hydro`, `se_nuclear`, `se_other` | National production boxes. The prefix is your country code, for example `de_wind`, `fr_nuclear`, `fr_solar_nat`, `fr_fossil` |
+| `b_no` (Norway on the left), `b_FI`, `b_DK`, `b_DE` ... | Country chips: `b_` plus the upper-case country code |
+| `mix`, `system` | Energy mix pie, power system panel |
 
 ```yaml
 type: custom:energy-scene-card
@@ -124,6 +126,7 @@ does not open more-info while edit mode is on.
 | `aspect_ratio` | from image | Width ÷ height |
 | `entities` | from setup | Override house sensors (see above) |
 | `grid` | from setup | Override grid sensors |
+| `grid_country` | from setup | Country code of the grid sensors, for example `SE` or `DE` |
 | `node_overrides` | none | `{id: {..fields..}}` to change, or `{id: false}` to hide, an automatic box |
 | `extra_nodes`, `extra_flows` | none | Added to the automatic layout |
 | `nodes`, `flows` | automatic | Replace the automatic layout |

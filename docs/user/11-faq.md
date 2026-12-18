@@ -7,8 +7,9 @@ No. Drawing only happens in setup, Reconfigure (with *Draw a new scene* ticked) 
 `energy_scene.generate_scene`. The rest is live animation on top of a fixed image.
 
 **Does it work outside Sweden?**
-The scene, your house sensors and the animation work anywhere Google has satellite imagery. The
-power system part is Sweden only. Turn it off in setup step 2 if you live elsewhere.
+Yes. The scene, your house sensors and the animation work anywhere Google has satellite imagery.
+The power system part covers 28 European countries ([chapter 6](06-power-system.md)). Elsewhere,
+pick **None** in setup step 2.
 
 **Can I use my own picture?**
 Yes. Choose *None (photos only)* as the image generator, or keep the scene and set
@@ -42,7 +43,7 @@ See [chapter 3](03-installation.md).
 | Your house coordinates (or address) | Google Maps Platform | Each drawing |
 | Satellite and Street View photos of your house, your extra wishes | Google Gemini (or OpenAI) | Each drawing |
 | The finished illustration | Google Gemini (feature detection) | Each drawing |
-| Nothing about you | Statnett | Every minute (a plain public request) |
+| Nothing about you | Your grid source: Statnett, RTE or Energy-Charts | Every 1 to 10 minutes (a plain public request) |
 | Your sensor values | Nowhere | They stay in Home Assistant and your browser |
 
 - API keys are stored in Home Assistant's config entry storage (`/config/.storage`), like every

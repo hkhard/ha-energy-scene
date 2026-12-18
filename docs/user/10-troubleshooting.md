@@ -49,7 +49,7 @@ From 0.3.1 the preview works on a fresh install too.
 - Solar, car and battery boxes also need the matching feature in the picture (`roof_solar`,
   `car`). Check the preview's *Found:* list. If something was not found, redraw, or add the box
   yourself with an explicit `anchor: [x, y]` ([chapter 8](08-customising.md)).
-- On narrow screens (under 900 px wide) the energy mix pie and the Sweden panel are hidden on
+- On narrow screens (under 900 px wide) the energy mix pie and the power system panel are hidden on
   purpose.
 
 ## Boxes are in a bad place or overlap
@@ -78,8 +78,19 @@ to pick the right one. Check that its state is a standard condition such as `clo
 
 ## Grid sensors are unavailable
 
-- Statnett's feed may be briefly down. The sensors recover on the next poll (every minute).
-- Check that Home Assistant can reach `driftsdata.statnett.no`.
+- The source may be briefly down. The sensors keep their last values and recover on the next
+  poll. Only right after a restart do they show *unavailable* until the first answer.
+- Check that Home Assistant can reach your country's source: `driftsdata.statnett.no`,
+  `odre.opendatasoft.com` (France) or `api.energy-charts.info` (other countries).
+- Energy-Charts answers *429 Too Many Requests* if it is asked too often, for example by several
+  Home Assistant installations behind one IP address. The integration then waits for the next
+  poll.
+
+## The grid numbers look old
+
+They are as fresh as the source. Germany and most other Energy-Charts countries are 1 to 5 hours
+behind real time. See the table in [chapter 6](06-power-system.md#countries-and-sources). The
+time next to the clock icon in the power system panel tells you how old they are.
 
 ## The house looks wrong
 

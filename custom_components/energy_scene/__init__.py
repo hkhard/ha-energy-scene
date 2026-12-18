@@ -19,15 +19,17 @@ from .files import async_register_files
 from .resource import async_register_card
 from .const import (
     CARD_FILE, CONF_GOOGLE_API_KEY, CONF_IMAGE_API_KEY, CONF_IMAGE_MODEL, CONF_LOCATION,
-    CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, SOURCES_DIR, STATIC_URL,
+    CONF_GRID_COUNTRY, CONF_PROVIDER, CONF_SWEDEN_GRID, DOMAIN, GRID_NONE, HOME_ENTITIES, OUTPUT_DIR, PROVIDER_NONE, SOURCES_DIR, STATIC_URL,
     URL_BASE,
 )
-from .statnett import SwedenGridCoordinator
+from . import countries
+from .grid import GridCoordinator
+from .sensor import unique_prefix
 
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR]
-VERSION = "0.3.5"
+VERSION = "0.4.0"
 
 SERVICE_SCHEMA = vol.Schema({
     vol.Optional("latitude"): vol.Coerce(float),
@@ -54,9 +56,11 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     store = hass.data.setdefault(DOMAIN, {}).setdefault(entry.entry_id, {})
-    if entry.data.get(CONF_SWEDEN_GRID, True):
-        coordinator = SwedenGridCoordinator(hass)
-        await coordinator.async_config_entry_first_refresh()
+    country = grid_country(entry)
+    _remove_other_country_entities(hass, entry, country)
+    if country:
+        coordinator = GridCoordinator(hass, country)
+        await coordinator.async_refresh()  # a slow grid source must not block the scene
         store["grid"] = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await _sync_manifest(hass, entry)
@@ -93,6 +97,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return True
 
 
+def grid_country(entry: ConfigEntry) -> str | None:
+    """The country whose power system is shown, or None. Old entries had a Sweden on/off switch."""
+    cc = entry.data.get(CONF_GRID_COUNTRY)
+    if cc is None:
+        cc = "SE" if entry.data.get(CONF_SWEDEN_GRID, True) else GRID_NONE
+    return cc.upper() if countries.provider_for(cc) else None
+
+
+def _remove_other_country_entities(hass: HomeAssistant, entry: ConfigEntry, country: str | None) -> None:
+    """After switching country, drop the old country's sensors instead of leaving them unavailable."""
+    reg = er.async_get(hass)
+    keep = unique_prefix(entry, country) if country else None
+    for ent in er.async_entries_for_config_entry(reg, entry.entry_id):
+        if keep is None or not ent.unique_id.startswith(keep):
+            reg.async_remove(ent.entity_id)
+
+
 async def _sync_manifest(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Put the chosen home entities and our grid sensor ids into scene.json for the card."""
     out_dir = hass.config.path(OUTPUT_DIR)
@@ -101,11 +122,14 @@ async def _sync_manifest(hass: HomeAssistant, entry: ConfigEntry) -> None:
         return
     reg = er.async_get(hass)
     grid = {}
+    country = grid_country(entry)
+    prefix = unique_prefix(entry, country) if country else None
     for ent in er.async_entries_for_config_entry(reg, entry.entry_id):
-        if ent.translation_key:
-            grid[ent.translation_key] = ent.entity_id
+        if prefix and ent.unique_id.startswith(prefix):
+            grid[ent.unique_id[len(prefix):]] = ent.entity_id
     manifest["entities"] = {k: entry.data[k] for k in HOME_ENTITIES if entry.data.get(k)}
     manifest["grid"] = grid
+    manifest["grid_country"] = country
     await hass.async_add_executor_job(scene.write_manifest, out_dir, manifest, False,
                                       hass.config.path(SOURCES_DIR))
 

@@ -13,7 +13,7 @@
 4. **Save**.
 
 That is all. The card loads your scene (`/energy_scene_files/scene.json`), the sensors you picked
-during setup and Sweden's grid sensors, and places everything automatically.
+during setup and the grid sensors of your country, and places everything automatically.
 
 > **First time only:** reload the browser (Cmd+Shift+R / Ctrl+Shift+R) after installing. In the
 > Home Assistant app, pull down to refresh or restart the app. The card resource is registered
@@ -40,11 +40,11 @@ The card takes its shape from the image (usually 16:9). Force another shape with
 | **Home box** | Summary: solar, buying/selling, house, battery level, charging |
 | **Moving dots** | Power is flowing in that direction. More power means faster and bigger dots |
 | **Grid line colour** | Red: buying from the grid. Green: selling to the grid |
-| **Wind / Hydro / Nuclear boxes** | Sweden's national production of that type, with its share of the total and a bar |
-| **Flag chips at the edges** | Power exchange with each neighbour country (see [chapter 6](06-sweden-grid.md)) |
+| **Wind / Hydro / Nuclear / Solar / Fossil boxes** | Your country's production of that type, with its share of the total and a bar. A box only appears when the drawing has a matching wind farm, dam, nuclear plant, solar park or heating plant |
+| **Flag chips at the edges** | Power exchange with each neighbour country (see [chapter 6](06-power-system.md)) |
 | **Top right panels** | Spot price, and outdoor temperature (plus wind speed if configured) |
-| **Energy mix pie** | Sweden's production split right now |
-| **Sweden's power system panel** | Production, consumption, net export, fossil-free share, wind share, total export and import, and the time of the production data |
+| **Energy mix pie** | Your country's production split right now |
+| **Power system panel** (for example *Sveriges elsystem just nu*) | Production, consumption, net export, fossil-free share, wind share, total export and import, and the time of the production data |
 
 The card updates live: values change as soon as Home Assistant gets a new state. If you change
 sensors with **Reconfigure** or redraw the scene, open dashboards pick it up within a minute
@@ -58,7 +58,8 @@ box.
 ## Language
 
 Labels follow your Home Assistant user language. Swedish users get "Solceller", "Bilen",
-"Sveriges elsystem just nu" and so on. All other languages get English. Numbers use your locale's
+"Sveriges elsystem just nu" (or "Elsystemet i Tyskland just nu") and so on. Country names on the
+chips follow the language too. All other languages get English. Numbers use your locale's
 decimal separator.
 
 ## Several cards
@@ -66,4 +67,4 @@ decimal separator.
 You can add the card to several dashboards. They all show the same scene. To show a different
 picture on one of them, use `image:` or `images:` ([chapter 8](08-customising.md)).
 
-Next: [6. Sweden's power system](06-sweden-grid.md)
+Next: [6. Your country's power system](06-power-system.md)

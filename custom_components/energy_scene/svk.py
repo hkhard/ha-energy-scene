@@ -4,12 +4,14 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from .countries import ALIASES, NEIGHBOURS as ALL_NEIGHBOURS
+
 BASE = "https://driftsdata.statnett.no/restapi"
 OVERVIEW = f"{BASE}/ProductionConsumption/GetLatestDetailedOverview"
 FLOW = f"{BASE}/PhysicalFlowMap/GetFlow"
 
-# Neighbours Sweden has interconnectors with (Elspot area prefix -> country code)
-NEIGHBOURS = ("NO", "FI", "DK", "DE", "PL", "LT")
+# Countries in the overview table: SE, DK, NO, FI, EE, LT, LV
+NEIGHBOURS = ALL_NEIGHBOURS["SE"]
 
 ROWS = {
     "ProductionData": "production",
@@ -66,26 +68,30 @@ def _iso(value) -> str | None:
         return None
 
 
-def parse_flows(rows: list[dict]) -> dict:
-    """Net export (MW, + = out of Sweden) per neighbouring country and per link.
+def _country(area: str) -> str:
+    return ALIASES.get(area, ALIASES.get(area[:2], area[:2]))
+
+
+def parse_flows(rows: list[dict], home: str = "SE") -> dict:
+    """Net export (MW, + = out of `home`) per neighbouring country and per link.
 
     A row means `Value` MW flows from OutArea to InArea (negative = the other way).
     """
-    per_country = {c: 0.0 for c in NEIGHBOURS}
+    per_country = {c: 0.0 for c in ALL_NEIGHBOURS.get(home, ())}
     links = {}
     stamp = max((r.get("MeasureDate") or 0 for r in rows), default=0)
     for r in rows:
         a, b, v = r.get("OutAreaElspotId", ""), r.get("InAreaElspotId", ""), r.get("Value") or 0.0
-        if a.startswith("SE") and not b.startswith("SE"):
-            exp, other = v, b
-        elif b.startswith("SE") and not a.startswith("SE"):
-            exp, other = -v, a
+        a_home, b_home = _country(a) == home, _country(b) == home
+        if a_home and not b_home:
+            exp, mine, other = v, a, b
+        elif b_home and not a_home:
+            exp, mine, other = -v, b, a
         else:
             continue
-        country = other[:2]
+        country = _country(other)
         per_country[country] = per_country.get(country, 0.0) + exp
-        se = a if a.startswith("SE") else b
-        links[f"{se}-{other}"] = round(exp, 1)
+        links[f"{mine}-{other}"] = round(links.get(f"{mine}-{other}", 0.0) + exp, 1)
     export = sum(v for v in links.values() if v > 0)
     imp = -sum(v for v in links.values() if v < 0)
     return {
@@ -99,11 +105,14 @@ def parse_flows(rows: list[dict]) -> dict:
 
 
 def summarise(overview: dict, flows: dict) -> dict:
-    """Merge both feeds and add derived shares."""
+    """Merge production and flows and add derived shares (works for every source)."""
     out = {**overview, **flows}
     prod = overview.get("production") or 0
-    clean = sum(overview.get(k) or 0 for k in ("nuclear", "hydro", "wind"))
+    if overview.get("fossil") is not None:
+        fossil_free = prod - overview["fossil"]
+    else:
+        # lower bound: thermal and "not specified" (CHP, solar, ...) count as not fossil free
+        fossil_free = sum(overview.get(k) or 0 for k in ("nuclear", "hydro", "wind", "solar"))
     out["wind_share"] = round(100 * (overview.get("wind") or 0) / prod, 1) if prod else None
-    # lower bound: "not specified" (CHP, solar, ...) is counted as not fossil free
-    out["fossil_free_share"] = round(100 * min(1, clean / prod), 1) if prod else None
+    out["fossil_free_share"] = round(100 * max(0, min(1, fossil_free / prod)), 1) if prod else None
     return out

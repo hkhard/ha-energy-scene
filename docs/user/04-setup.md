@@ -22,7 +22,7 @@ with the card's `image:` option ([chapter 8](08-customising.md)).
 | **Address** (optional) | If filled in, the address is looked up and **overrides the pin** |
 | **Street View direction** (optional) | Leave blank: the camera automatically points from the nearest Street View spot towards your house. Enter degrees (0 = north, 90 = east) if it picks the wrong side |
 | **Extra wishes for the drawing** | Free text, for example `summer, green lawn`, `red barn to the left of the house`, `no snow`, `show the lake behind the house` |
-| **Show Sweden's power system** | On: creates the grid sensors and draws the interconnectors in the picture ([chapter 6](06-sweden-grid.md)) |
+| **Power system to show** | A country: creates its grid sensors and draws its interconnectors in the picture. It starts at your Home Assistant country. **None** leaves the grid out ([chapter 6](06-power-system.md)) |
 
 Tips for a good drawing:
 
@@ -90,7 +90,8 @@ You get a **Drawing failed** screen with the error text and two choices: **Try a
 
 ## What you have now
 
-- A device **Sveriges elsystem** with 18 sensors, if the grid option is on.
+- A device for the power system, for example **Sveriges elsystem** with 18 sensors, if you
+  picked a country.
 - The scene files in `/config/www/energy_scene/` (`scene.json` plus images).
 - The card resource registered automatically.
 

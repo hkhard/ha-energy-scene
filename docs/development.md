@@ -5,7 +5,7 @@
 ```
 custom_components/energy_scene/   the integration (what gets installed)
   __init__.py config_flow.py scene.py generator.py const.py
-  svk.py statnett.py sensor.py files.py resource.py
+  countries.py svk.py sources.py grid.py sensor.py files.py resource.py
   frontend/                       the card: energy-scene-card.js, layout.js, ambient.js
   translations/ en.json sv.json   UI strings (strings.json is the English source)
   services.yaml manifest.json
@@ -26,7 +26,7 @@ tests/                            test_pure.py (no HA), ha/ (pytest-homeassistan
 ## Tests
 
 ```bash
-# fast, no Home Assistant: Statnett parsing, feature normalisation, file handling
+# fast, no Home Assistant: grid parsers for every source, country tables, features, files
 uv run --with pytest --with aiohttp pytest -q tests/test_pure.py
 
 # Home Assistant: config flow with progress + preview, reconfigure, sensors, Lovelace resource
@@ -44,8 +44,13 @@ sh scripts/test-card.sh
 `scene.json`, and prints PASS/FAIL lines that `test-card.sh` reads from the dumped DOM.
 
 The HA tests mock `run_pipeline` (no network) and fake `hass.http`, because the real frontend
-component needs the `hass_frontend` package. The grid coordinator is fed from
-`tests/fixtures/overview.json` and `flow.json`.
+component needs the `hass_frontend` package. `GridCoordinator._fetch` is patched to parse the
+real responses saved in `tests/fixtures/`: Statnett (`overview.json`, `flow.json`,
+`flow_nordic.json`), RTE (`rte.json`) and Energy-Charts (`ec_power_de.json`, `ec_cbpf_de.json`,
+`ec_power_pl.json` and `ec_cbpf_pl.json` with real source glitches).
+
+To check the live sources by hand, call the pure parsers with `aiohttp` (see `sources.py` for
+the URLs). Energy-Charts answers 429 when asked too often, so leave a few seconds between calls.
 
 ## Working on the card
 
@@ -114,7 +119,8 @@ Useful places on the box:
 
 ## Conventions
 
-- **Keep the pure modules pure.** `scene.py`, `generator.py`, `svk.py` and `const.py` must not
+- **Keep the pure modules pure.** `scene.py`, `generator.py`, `countries.py`, `svk.py`, `sources.py`
+  and `const.py` must not
   import `homeassistant`. Scripts and `test_pure.py` rely on that.
 - **Blocking I/O goes through the executor** (`hass.async_add_executor_job`). File writes in
   `scene.py` are synchronous on purpose.
@@ -123,7 +129,7 @@ Useful places on the box:
 - **Strings**: add new UI text to `strings.json`, `translations/en.json` **and**
   `translations/sv.json`. Card labels are in `layout.js` `NAMES` (`en` and `sv`).
 - **Sign conventions**: house grid + import / − export, battery + charge / − discharge, country
-  exchange + export from Sweden. Flows run forward for positive values.
+  exchange + export from the home country. Flows run forward for positive values.
 - **Coordinates**: percent of the image, `[x, y]`, everywhere outside `generator.py`.
 - **Privacy**: never write coordinates, keys or source photos to `www/`.
 - **Docs**: user-visible behaviour changes go into `docs/user/`. Card options go into
@@ -173,4 +179,5 @@ docker run --rm --platform linux/amd64 -v "$PWD":/github/workspace \
 | Bad positions | `scene.json` features. Rerun `redetect.py` locally on the same image |
 | Card does not update | Browser devtools console. The card logs `ENERGY-SCENE-CARD <version>` on load |
 | Rotors drawn twice | `features.static_parts` should be `true` when clean-up failed |
-| Grid sensors unavailable | `curl https://driftsdata.statnett.no/restapi/PhysicalFlowMap/GetFlow` from the box |
+| Grid sensors unavailable | `curl` the country's source from the box: `https://driftsdata.statnett.no/restapi/PhysicalFlowMap/GetFlow`, the RTE URL or `https://api.energy-charts.info/public_power?country=de` |
+| A new country | Add it to `countries.py` (`NAMES`, `PROVIDERS`, `NEIGHBOURS`, `ALIASES`), and to `layout.js` (`COUNTRY`, `FLAGS`, `LEFT`, `WIND_MAX`). Regenerate the `grid_country` options in `strings.json` and both translations. `test_country_tables_are_complete` checks that they agree |

@@ -26,7 +26,7 @@
           "address": "Address (optional)",
           "heading": "Street View direction in degrees (blank = towards the house)",
           "extra_prompt": "Extra wishes for the drawing",
-          "sweden_grid": "Show Sweden's power system and cross-border flows (Svenska kraftnät / Statnett)"
+          "grid_country": "Power system to show (production, consumption and cross-border flows)"
         }
       },
       "entities": {
@@ -82,6 +82,39 @@
         "retry": "Try again",
         "edit_settings": "Edit settings"
       }
+    },
+    "grid_country": {
+      "options": {
+        "none": "None",
+        "at": "Austria (Energy-Charts, 1-5 h delay)",
+        "be": "Belgium (Energy-Charts, 1-5 h delay)",
+        "bg": "Bulgaria (Energy-Charts, 1-5 h delay)",
+        "hr": "Croatia (Energy-Charts, 1-5 h delay)",
+        "cz": "Czechia (Energy-Charts, 1-5 h delay)",
+        "dk": "Denmark (Statnett, live)",
+        "ee": "Estonia (Statnett, live)",
+        "fi": "Finland (Statnett, live)",
+        "fr": "France (RTE, live)",
+        "de": "Germany (Energy-Charts, 1-5 h delay)",
+        "gb": "Great Britain (Energy-Charts, 1-5 h delay)",
+        "gr": "Greece (Energy-Charts, 1-5 h delay)",
+        "hu": "Hungary (Energy-Charts, 1-5 h delay)",
+        "ie": "Ireland (Energy-Charts, 1-5 h delay)",
+        "it": "Italy (Energy-Charts, 1-5 h delay)",
+        "lv": "Latvia (Statnett, live)",
+        "lt": "Lithuania (Statnett, live)",
+        "lu": "Luxembourg (Energy-Charts, 1-5 h delay)",
+        "nl": "Netherlands (Energy-Charts, 1-5 h delay)",
+        "no": "Norway (Statnett, live)",
+        "pl": "Poland (Energy-Charts, 1-5 h delay)",
+        "pt": "Portugal (Energy-Charts, 1-5 h delay)",
+        "ro": "Romania (Energy-Charts, 1-5 h delay)",
+        "sk": "Slovakia (Energy-Charts, 1-5 h delay)",
+        "si": "Slovenia (Energy-Charts, 1-5 h delay)",
+        "es": "Spain (Energy-Charts, 1-5 h delay)",
+        "se": "Sweden (Statnett, live)",
+        "ch": "Switzerland (Energy-Charts, 1-5 h delay)"
+      }
     }
   },
   "entity": {
@@ -105,7 +138,7 @@
         "name": "Thermal power"
       },
       "other": {
-        "name": "Other production (CHP, solar, ...)"
+        "name": "Other production"
       },
       "import": {
         "name": "Import"
@@ -122,23 +155,14 @@
       "fossil_free_share": {
         "name": "Fossil-free share"
       },
-      "exchange_no": {
-        "name": "Exchange Norway"
+      "solar": {
+        "name": "Solar power"
       },
-      "exchange_fi": {
-        "name": "Exchange Finland"
+      "fossil": {
+        "name": "Fossil power"
       },
-      "exchange_dk": {
-        "name": "Exchange Denmark"
-      },
-      "exchange_de": {
-        "name": "Exchange Germany"
-      },
-      "exchange_pl": {
-        "name": "Exchange Poland"
-      },
-      "exchange_lt": {
-        "name": "Exchange Lithuania"
+      "exchange": {
+        "name": "Exchange {country}"
       }
     }
   },

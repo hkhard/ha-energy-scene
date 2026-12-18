@@ -100,7 +100,9 @@ CONF_LOCATION = "location"
 CONF_ADDRESS = "address"
 CONF_HEADING = "heading"
 CONF_EXTRA_PROMPT = "extra_prompt"
-CONF_SWEDEN_GRID = "sweden_grid"
+CONF_SWEDEN_GRID = "sweden_grid"  # old boolean, read as GRID country "SE"
+CONF_GRID_COUNTRY = "grid_country"
+GRID_NONE = "none"
 CONF_REGENERATE = "regenerate"
 
 # Home entities the user can map in the config flow (used by the card's automatic layout)

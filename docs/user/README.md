@@ -12,7 +12,7 @@ dashboard. Follow the chapters in order the first time. After that, use them as 
 | 3 | [Installation and updates](03-installation.md) | Install the integration on your Home Assistant box, and later update it |
 | 4 | [Setting up your scene](04-setup.md) | Add the integration, place your house, pick sensors, approve the drawing |
 | 5 | [The dashboard card](05-card.md) | Put the scene on a dashboard |
-| 6 | [Sweden's power system](06-sweden-grid.md) | Understand the grid sensors and the import/export arrows |
+| 6 | [Your country's power system](06-power-system.md) | Understand the grid sensors and the import/export arrows |
 | 7 | [Animation and weather](07-animation.md) | Day and night, clouds, snow, turbines and smoke |
 | 8 | [Customising the layout](08-customising.md) | Add your own boxes and flows, full option reference |
 | 9 | [Redrawing and automations](09-redraw-automation.md) | Make a new drawing, for example a summer version |
@@ -35,5 +35,5 @@ dashboard. Follow the chapters in order the first time. After that, use them as 
 | **Feature** | Something the AI located in the picture, such as the roof panels, the car, a pylon or a wind turbine |
 | **Box / node** | An info label on the picture, for example "Solar 3.2 kW" |
 | **Flow** | An animated line of moving dots that shows power going from one place to another |
-| **Interconnector** | A power cable between Sweden and a neighbouring country |
+| **Interconnector** | A power cable between your country and a neighbouring country |
 | **Reconfigure** | The menu item on the integration that runs the setup steps again |

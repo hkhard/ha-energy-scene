@@ -17,11 +17,12 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode, TextSelector, TextSelectorConfig,
 )
 
-from . import generator, scene
+from . import countries, generator, scene
 from .files import async_register_files
 from .const import (
     CONF_ADDRESS, CONF_EXTRA_PROMPT, CONF_GOOGLE_API_KEY, CONF_HEADING, CONF_IMAGE_API_KEY,
-    CONF_IMAGE_MODEL, CONF_LOCATION, CONF_PROVIDER, CONF_REGENERATE, CONF_SWEDEN_GRID, DOMAIN,
+    CONF_GRID_COUNTRY, CONF_IMAGE_MODEL, CONF_LOCATION, CONF_PROVIDER, CONF_REGENERATE, CONF_SWEDEN_GRID,
+    DOMAIN, GRID_NONE,
     HOME_ENTITIES, OUTPUT_DIR, SOURCES_DIR, PROVIDER_GEMINI, PROVIDER_NONE, PROVIDER_OPENAI, URL_BASE,
 )
 
@@ -76,8 +77,18 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return await self.async_step_user()
 
     # ---------- step 2: where is the house ----------
+    def _default_country(self) -> str:
+        d = self._data
+        if d.get(CONF_GRID_COUNTRY):
+            return d[CONF_GRID_COUNTRY]
+        if CONF_SWEDEN_GRID in d:  # entries from before the country choice
+            return "se" if d[CONF_SWEDEN_GRID] else GRID_NONE
+        home = (self.hass.config.country or "").lower()
+        return home if countries.provider_for(home) else GRID_NONE
+
     async def async_step_location(self, user_input=None):
         if user_input is not None:
+            self._data.pop(CONF_SWEDEN_GRID, None)
             self._data.update(user_input)
             return await self.async_step_entities()
         d = self._data
@@ -88,7 +99,9 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             _opt(CONF_ADDRESS, d): str,
             _opt(CONF_HEADING, d): NumberSelector(NumberSelectorConfig(min=0, max=359, mode=NumberSelectorMode.BOX)),
             _opt(CONF_EXTRA_PROMPT, d): TextSelector(TextSelectorConfig(multiline=True)),
-            vol.Required(CONF_SWEDEN_GRID, default=d.get(CONF_SWEDEN_GRID, True)): BooleanSelector(),
+            vol.Required(CONF_GRID_COUNTRY, default=self._default_country()): SelectSelector(SelectSelectorConfig(
+                options=[GRID_NONE, *(c.lower() for c in sorted(countries.PROVIDERS, key=countries.name))], translation_key="grid_country",
+                mode=SelectSelectorMode.DROPDOWN, sort=False)),
         })
         return self.async_show_form(step_id="location", data_schema=schema)
 

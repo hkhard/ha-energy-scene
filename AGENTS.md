@@ -8,8 +8,8 @@ A Home Assistant custom integration **plus** a Lovelace card:
 
 - The integration turns Google Maps photos of the user's house into an illustrated diorama (Gemini
   or OpenAI). It creates day, dusk and night images, detects features in them and writes
-  `/config/www/energy_scene/scene.json`. It also polls Sweden's grid (Statnett) every minute
-  and exposes 18 sensors.
+  `/config/www/energy_scene/scene.json`. It also polls one country's power system (28
+  European countries, from Statnett, RTE or Energy-Charts) and exposes about 18 sensors.
 - The card (`type: custom:energy-scene-card`) renders that scene with live boxes, animated flows
   and ambient animation.
 
@@ -23,7 +23,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing anything struc
 | Drawing pipeline, file handling | `scene.py` (pure, no HA imports) |
 | HTTP calls to Google / OpenAI, error messages | `generator.py` (pure) |
 | Prompts, defaults, paths | `const.py` |
-| Grid parsing / sensors | `svk.py` (pure), `statnett.py`, `sensor.py` |
+| Grid parsing / sensors | `countries.py`, `svk.py`, `sources.py` (all pure), `grid.py`, `sensor.py` |
 | Setup, action, static paths, resource | `__init__.py`, `files.py`, `resource.py` |
 | UI text | `strings.json` + `translations/en.json` + `translations/sv.json` (all three) |
 | Card rendering and options | `frontend/energy-scene-card.js` |
@@ -46,7 +46,7 @@ All four checks must pass before committing. The HA tests take a few seconds.
 ## Rules
 
 1. **Pure modules stay pure.** Never import `homeassistant` in `scene.py`, `generator.py`,
-   `svk.py` or `const.py`.
+   `countries.py`, `svk.py`, `sources.py` or `const.py`.
 2. **No blocking I/O in the event loop.** Wrap file operations in `hass.async_add_executor_job`.
 3. **Never touch the active scene before the user accepts.** Drafts are written as candidates
    (`save_candidate`) and only `write_manifest` activates them.
@@ -55,7 +55,7 @@ All four checks must pass before committing. The HA tests take a few seconds.
 5. **Translations.** Every new config-flow string goes into all three JSON files. Card labels go
    into both languages in `layout.js` `NAMES`.
 6. **Sign conventions** (do not change them silently): grid + import, battery + charge, country
-   exchange + export from Sweden, flows run forward when positive.
+   exchange + export from the home country, flows run forward when positive.
 7. **Coordinates** are `[x, y]` percent of the image outside `generator.py`. Gemini returns
    `[y, x]` 0 to 1000. Only `normalise_features` converts.
 8. **Version bump** in four places when releasing: `manifest.json`, `__init__.py` `VERSION`, the
@@ -99,7 +99,12 @@ After pushing a release, tell the user to update (HACS: Settings → Updates; sc
   node and flow with `_safe`. Keep it that way.
 - `scene.json` changes (Reconfigure, redraw) are picked up by polling it every 60 s and on tab
   focus. The comparison is on the raw text, so unchanged files do not rebuild the card.
-- Statnett production is per 15 min with a ~30 min lag. Flows are per minute. Do not "fix" the
-  slow production numbers, show `measured_at` instead.
+- Statnett production is per 15 min with a ~30 min lag. Flows are per minute. Energy-Charts is 1
+  to 5 hours late. Do not "fix" slow numbers, show `measured_at` instead.
+- Energy-Charts' newest step is often unfinished (borders read 0.0) or wrong (Poland's 800 GW).
+  The parsers skip such steps. Do not poll it faster than every 10 minutes, it returns 429.
+- Sensor unique ids are `<entry_id>_<country>_<key>`. Sweden's must stay `_se_` so 0.3.x users
+  keep their entity ids. Translation keys and selector option keys must be lower case
+  (hassfest).
 - Image models like to add turbine blades and smoke back. `CLEAN_PROMPT` removes them, and
   `static_parts` signals when that failed.

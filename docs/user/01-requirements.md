@@ -31,7 +31,7 @@ Use Gemini unless you have a reason not to.
 
 ## What it costs
 
-Grid data from Statnett is free. The two Google services are billed per request:
+Grid data (Statnett, RTE, Energy-Charts) is free and needs no key. The two Google services are billed per request:
 
 | Service | Calls per drawing | Typical cost |
 |---|---|---|
@@ -56,7 +56,10 @@ Home Assistant must be able to reach:
 
 - `maps.googleapis.com` (photos and geocoding)
 - `generativelanguage.googleapis.com` (Gemini) or `api.openai.com` (OpenAI)
-- `driftsdata.statnett.no` (Sweden's grid data, every minute)
-- `github.com` over SSH (only for installing and updating)
+- One grid data source, depending on the country you pick ([chapter 6](06-power-system.md)):
+  `driftsdata.statnett.no` (Nordic and Baltic countries, every minute),
+  `odre.opendatasoft.com` (France, every 5 minutes) or `api.energy-charts.info` (other countries,
+  every 10 minutes)
+- `github.com` (only for installing and updating)
 
 Next: [2. API keys](02-api-keys.md)

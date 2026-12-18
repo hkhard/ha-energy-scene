@@ -64,5 +64,22 @@ card.hass = { locale: { language: "en" }, states: states(5000) };
 await sleep(100);
 check("updates after reattach", /Solar 5\.0 ?kW/.test(text(card, ".node")), text(card, ".node"));
 
+// another country: France from RTE, with the combined Germany & Belgium border and a fossil row
+const fr = document.createElement("energy-scene-card");
+const frStates = { ...states(1000), "sensor.fr_debe": W(-1200, "MW"), "sensor.fr_es": W(900, "MW"), "sensor.fr_gb": W(1300, "MW"),
+  "sensor.fr_nuc": W(45000, "MW"), "sensor.fr_fossil": W(6000, "MW"), "sensor.fr_solar": W(500, "MW") };
+manifest = { ...manifest, grid_country: "FR", grid: { production: "sensor.prod", consumption: "sensor.cons",
+  net_export: "sensor.net", nuclear: "sensor.fr_nuc", fossil: "sensor.fr_fossil", solar: "sensor.fr_solar",
+  exchange_debe: "sensor.fr_debe", exchange_es: "sensor.fr_es", exchange_gb: "sensor.fr_gb" } };
+fr.setConfig({ scene: "/test/scene.json", ambient: { weather_entity: null } });
+document.body.appendChild(fr);
+fr.hass = { locale: { language: "sv" }, states: frStates };
+await sleep(800);
+const d = text(fr, ".node");
+check("France title", /Elsystemet i Frankrike just nu/.test(d), d);
+check("combined border chip", /Tyskland & Belgien/.test(d) && fr.shadowRoot.querySelectorAll(".flag svg").length >= 4, d);
+check("Spain on the left edge", [...fr.shadowRoot.querySelectorAll(".node.border")].some((n) => /Spanien/.test(n.textContent) && n.style.left), d);
+check("fossil and solar in the mix", /Fossilt/.test(d) && /Solkraft/.test(d) && /Kärnkraft/.test(d), d);
+
 out.textContent = results.join("\n") + "\nDONE";
 </script></body></html>
