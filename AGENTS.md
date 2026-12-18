@@ -74,7 +74,7 @@ All four checks must pass before committing. The HA tests take a few seconds.
 ## Deployment
 
 The repo `hkhard/ha-energy-scene` is **public** (MIT) and installs from the Home Assistant Marketplace
-(the built-in successor of HACS, from 2026.11) as a custom repository (not in the hacs/default catalog yet)
+(the built-in successor of HACS, from 2026.11) as a custom repository (catalog request: hacs/default#16714, pending)
 (`hacs.json`, `brand/icon.png`, sorted `manifest.json` with `categories` and `connectivity`).
 The README part between `ha-marketplace:exclude-start/end` is hidden in the Marketplace. `.github/workflows/validate.yml` runs
 hassfest, the HACS action and the tests on every push. Never commit API keys, coordinates,

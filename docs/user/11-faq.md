@@ -34,8 +34,9 @@ One Energy Scene entry per Home Assistant. For a second picture, generate it els
 
 **Is it in the Marketplace or HACS?**
 Yes, as a custom repository: `https://github.com/hkhard/ha-energy-scene`, type Integration.
-It is not in the default catalog yet, so it does not show up in search without the link.
-The HACS team reviews new catalog entries slowly, often over months.
+The request to list it in the default catalog, so it shows up in search without the link, is
+[pending](https://github.com/hacs/default/pull/16714). The HACS team reviews new entries
+slowly, often over months.
 See [chapter 3](03-installation.md).
 
 ## Privacy: what is sent where

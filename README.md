@@ -76,6 +76,7 @@ open http://localhost:8000/examples/demo.html     # controls for sun, weather, w
 ## Status
 
 Version **0.5.1**. Installs from the Home Assistant Marketplace (or HACS before 2026.11) or with the
-install script. It is not in the default catalog yet, so add it as a custom repository. Requires Home
+install script. The request to list it in the default catalog is
+[pending](https://github.com/hacs/default/pull/16714). Until then, add it as a custom repository. Requires Home
 Assistant 2024.11 or newer. Grid data covers 28 European countries (see
 [chapter 6](docs/user/06-power-system.md)). The scene itself works anywhere Google Maps has imagery.
