@@ -29,7 +29,7 @@ from .sensor import unique_prefix
 _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR]
-VERSION = "0.5.1"
+VERSION = "0.5.2"
 
 SERVICE_SCHEMA = vol.Schema({
     vol.Optional("latitude"): vol.Coerce(float),

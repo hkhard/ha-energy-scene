@@ -2,7 +2,7 @@
  * Automatic layout: turn scene.json (detected features + chosen entities + the country's grid
  * sensors) into card nodes and flows, so the card works with zero YAML.
  */
-import { LABELS, COUNTRY_NAMES } from "./i18n.js?v=0.5.1";
+import { LABELS, COUNTRY_NAMES } from "./i18n.js?v=0.5.2";
 
 const h3 = (a, b, c) => `<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="${a}"/><rect y=".667" width="3" height=".667" fill="${b}"/><rect y="1.333" width="3" height=".667" fill="${c}"/></svg>`;
 const v3 = (a, b, c) => `<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="${a}"/><rect x="1" width="1" height="2" fill="${b}"/><rect x="2" width="1" height="2" fill="${c}"/></svg>`;
