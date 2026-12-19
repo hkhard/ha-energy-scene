@@ -61,6 +61,29 @@
           "data": {
             "action": "Cosa vuoi fare?"
           }
+        },
+        "reconfigure": {
+          "title": "Riconfigura",
+          "description": "Cambia solo i dispositivi mantenendo le immagini, oppure ripeti tutti i passaggi (chiavi, posizione, nuovo disegno).",
+          "menu_options": {
+            "devices": "Cambia dispositivi (mantieni immagini)",
+            "user": "Cambia tutto (chiavi, posizione, disegno)"
+          }
+        },
+        "devices": {
+          "title": "Dispositivi della casa",
+          "description": "Scegli i sensori per i riquadri e i flussi. Le immagini vengono mantenute.",
+          "data": {
+            "solar_power": "Potenza solare",
+            "grid_power": "Potenza di rete (+ importazione / - esportazione)",
+            "battery_power": "Potenza della batteria (+ carica / - scarica)",
+            "battery_soc": "Livello della batteria",
+            "ev_power": "Potenza di ricarica dell'auto elettrica",
+            "house_power": "Consumo della casa",
+            "spot_price": "Prezzo spot",
+            "outdoor_temperature": "Temperatura esterna (sensore o meteo)",
+            "wind_speed": "Velocità del vento locale (fa girare le turbine)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Richiesta aggiuntiva",
             "description": "Istruzioni aggiuntive."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Dispositivi della casa",
+          "description": "Scegli i sensori per i riquadri e i flussi. Le immagini vengono mantenute.",
+          "data": {
+            "solar_power": "Potenza solare",
+            "grid_power": "Potenza di rete (+ importazione / - esportazione)",
+            "battery_power": "Potenza della batteria (+ carica / - scarica)",
+            "battery_soc": "Livello della batteria",
+            "ev_power": "Potenza di ricarica dell'auto elettrica",
+            "house_power": "Consumo della casa",
+            "spot_price": "Prezzo spot",
+            "outdoor_temperature": "Temperatura esterna (sensore o meteo)",
+            "wind_speed": "Velocità del vento locale (fa girare le turbine)"
           }
         }
       }

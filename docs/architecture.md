@@ -61,7 +61,7 @@ flowchart LR
 | File | Responsibility | HA imports? |
 |---|---|---|
 | `__init__.py` | `async_setup`: static paths, card resource. `async_setup_entry`: grid coordinator, sensor platform, `generate_scene` action, `_sync_manifest` | yes |
-| `config_flow.py` | Five-step flow: `user` → `location` → `entities` → `generate` (progress task) → `preview`, plus `failed`. Reconfigure reuses the same steps | yes |
+| `config_flow.py` | Five-step flow: `user` → `location` → `entities` → `generate` (progress task) → `preview`, plus `failed`. Reconfigure opens a menu: `devices` (sensors only, no redraw) or the same steps. The options flow (`init`) also edits the sensors only | yes |
 | `scene.py` | `run_pipeline` (photos → day → clean-up → dusk/night + detection), `save_candidate`, `write_manifest`, `discard_candidate`, `read_manifest` | **no** |
 | `generator.py` | HTTP calls: geocoding, Maps/Street View fetch, Gemini and OpenAI image generation, Gemini detection, `normalise_features`, readable error messages | **no** |
 | `const.py` | Keys, defaults, all prompts (`STYLE_PROMPT`, `DEFAULT_PROMPT`, `CLEAN_PROMPT`, `VARIANT_PROMPTS`, `DETECT_PROMPT`), paths | no |

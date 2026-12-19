@@ -59,6 +59,29 @@
         "data": {
           "action": "Mitä seuraavaksi?"
         }
+      },
+      "reconfigure": {
+        "title": "Määritä uudelleen",
+        "description": "Vaihda vain laitteet ja säilytä kuvat, tai käy läpi kaikki vaiheet (avaimet, sijainti, uusi piirros).",
+        "menu_options": {
+          "devices": "Vaihda laitteet (säilytä kuvat)",
+          "user": "Muuta kaikkea (avaimet, sijainti, piirros)"
+        }
+      },
+      "devices": {
+        "title": "Talon laitteet",
+        "description": "Valitse anturit laatikoille ja virroille. Kuvat säilytetään.",
+        "data": {
+          "solar_power": "Aurinkoteho",
+          "grid_power": "Verkkoteho (+ tuonti / - vienti)",
+          "battery_power": "Akkuteho (+ lataus / - purku)",
+          "battery_soc": "Akun varaus",
+          "ev_power": "Sähköauton latausteho",
+          "house_power": "Talon kulutus",
+          "spot_price": "Pörssisähkön hinta",
+          "outdoor_temperature": "Ulkolämpötila (anturi tai sää)",
+          "wind_speed": "Paikallinen tuulen nopeus (pyörittää tuulivoimaloita)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Lisäohje",
           "description": "Lisäohjeet."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Talon laitteet",
+        "description": "Valitse anturit laatikoille ja virroille. Kuvat säilytetään.",
+        "data": {
+          "solar_power": "Aurinkoteho",
+          "grid_power": "Verkkoteho (+ tuonti / - vienti)",
+          "battery_power": "Akkuteho (+ lataus / - purku)",
+          "battery_soc": "Akun varaus",
+          "ev_power": "Sähköauton latausteho",
+          "house_power": "Talon kulutus",
+          "spot_price": "Pörssisähkön hinta",
+          "outdoor_temperature": "Ulkolämpötila (anturi tai sää)",
+          "wind_speed": "Paikallinen tuulen nopeus (pyörittää tuulivoimaloita)"
         }
       }
     }

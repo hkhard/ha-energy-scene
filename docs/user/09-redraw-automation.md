@@ -3,7 +3,7 @@
 ## Redraw from the user interface (with preview)
 
 1. **Settings → Devices & services → Energy Scene**.
-2. Click **⋮** on the entry → **Reconfigure**.
+2. Click **⋮** on the entry → **Reconfigure** → **Change everything**.
 3. Go through the steps. Your keys and settings are pre-filled. Change what you want, for example
    the extra wishes, the pin or the Street View direction.
 4. In step 3, tick **Draw a new scene**.
@@ -11,7 +11,9 @@
 
 The old scene stays active until you choose *Use this scene*. If you cancel, nothing changes.
 
-**Change sensors only:** run Reconfigure with **Draw a new scene** off. That is free and instant.
+**Change devices only:** click **Configure** (the gear) on the entry, or **Reconfigure** →
+**Change devices (keep the pictures)**. You only see the sensor fields. Nothing is drawn, so it is
+free and instant, and open dashboards pick the new sensors up within a minute.
 
 ## Redraw with an action (no preview)
 

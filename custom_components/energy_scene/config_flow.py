@@ -36,6 +36,33 @@ def _opt(key, data, default=None):
     return vol.Optional(key, default=default) if default is not None else vol.Optional(key)
 
 
+def _entity_fields(data: dict) -> dict:
+    fields = {}
+    for k in HOME_ENTITIES:
+        domain = ["sensor", "weather"] if k == "outdoor_temperature" else ["sensor"]
+        fields[_opt(k, data)] = EntitySelector(EntitySelectorConfig(domain=domain))
+    return fields
+
+
+def _with_entities(data: dict, user_input: dict) -> dict:
+    """Entry data with the home entities replaced by user_input (cleared fields are dropped)."""
+    out = {k: v for k, v in data.items() if k not in HOME_ENTITIES}
+    out.update({k: v for k, v in user_input.items() if k in HOME_ENTITIES and v})
+    return out
+
+
+class EnergySceneOptionsFlow(config_entries.OptionsFlow):
+    """Configure: change the devices on the house without drawing new pictures."""
+
+    async def async_step_init(self, user_input=None):
+        entry = self.config_entry
+        if user_input is not None:
+            self.hass.config_entries.async_update_entry(entry, data=_with_entities(entry.data, user_input))
+            self.hass.config_entries.async_schedule_reload(entry.entry_id)
+            return self.async_create_entry(data={})
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(_entity_fields(dict(entry.data))))
+
+
 class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -72,9 +99,21 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         })
         return self.async_show_form(step_id="user", data_schema=schema)
 
+    @staticmethod
+    def async_get_options_flow(config_entry):
+        return EnergySceneOptionsFlow()
+
     async def async_step_reconfigure(self, user_input=None):
+        """Let the user change only the devices (no redraw) or go through every step."""
         self._data = dict(self._get_reconfigure_entry().data)
-        return await self.async_step_user()
+        return self.async_show_menu(step_id="reconfigure", menu_options=["devices", "user"])
+
+    async def async_step_devices(self, user_input=None):
+        """Change the devices on the house and keep the current pictures."""
+        if user_input is not None:
+            return self.async_update_reload_and_abort(
+                self._get_reconfigure_entry(), data=_with_entities(self._data, user_input))
+        return self.async_show_form(step_id="devices", data_schema=vol.Schema(_entity_fields(self._data)))
 
     # ---------- step 2: where is the house ----------
     def _default_country(self) -> str:
@@ -116,11 +155,7 @@ class EnergySceneConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if self._data.get(CONF_PROVIDER) == PROVIDER_NONE or (has_scene and not regenerate):
                 return await self._finish()
             return await self.async_step_generate()
-        d = self._data
-        fields = {}
-        for k in HOME_ENTITIES:
-            domain = ["sensor", "weather"] if k == "outdoor_temperature" else ["sensor"]
-            fields[_opt(k, d)] = EntitySelector(EntitySelectorConfig(domain=domain))
+        fields = _entity_fields(self._data)
         if has_scene:
             fields[vol.Required(CONF_REGENERATE, default=self.source != config_entries.SOURCE_RECONFIGURE)] = BooleanSelector()
         return self.async_show_form(step_id="entities", data_schema=vol.Schema(fields))

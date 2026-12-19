@@ -61,6 +61,29 @@
           "data": {
             "action": "Kaj zdaj?"
           }
+        },
+        "reconfigure": {
+          "title": "Ponovno nastavi",
+          "description": "Spremenite le naprave in ohranite slike ali pojdite skozi vse korake (ključi, lokacija, nova risba).",
+          "menu_options": {
+            "devices": "Spremeni naprave (ohrani slike)",
+            "user": "Spremeni vse (ključi, lokacija, risba)"
+          }
+        },
+        "devices": {
+          "title": "Naprave na hiši",
+          "description": "Izberite senzorje za okvirje in tokove. Slike ostanejo.",
+          "data": {
+            "solar_power": "Moč sončnih elektrarn",
+            "grid_power": "Moč omrežja (+ uvoz / - izvoz)",
+            "battery_power": "Moč baterije (+ polnjenje / - praznjenje)",
+            "battery_soc": "Raven baterije",
+            "ev_power": "Moč polnjenja električnega vozila",
+            "house_power": "Poraba hiše",
+            "spot_price": "Cena na borzi",
+            "outdoor_temperature": "Zunanja temperatura (senzor ali vreme)",
+            "wind_speed": "Lokalna hitrost vetra (vrti vetrnice)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Dodatno navodilo",
             "description": "Dodatna navodila."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Naprave na hiši",
+          "description": "Izberite senzorje za okvirje in tokove. Slike ostanejo.",
+          "data": {
+            "solar_power": "Moč sončnih elektrarn",
+            "grid_power": "Moč omrežja (+ uvoz / - izvoz)",
+            "battery_power": "Moč baterije (+ polnjenje / - praznjenje)",
+            "battery_soc": "Raven baterije",
+            "ev_power": "Moč polnjenja električnega vozila",
+            "house_power": "Poraba hiše",
+            "spot_price": "Cena na borzi",
+            "outdoor_temperature": "Zunanja temperatura (senzor ali vreme)",
+            "wind_speed": "Lokalna hitrost vetra (vrti vetrnice)"
           }
         }
       }

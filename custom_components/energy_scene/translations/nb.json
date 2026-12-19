@@ -59,6 +59,29 @@
         "data": {
           "action": "Hva nå?"
         }
+      },
+      "reconfigure": {
+        "title": "Konfigurer på nytt",
+        "description": "Endre bare enhetene og behold bildene, eller gå gjennom alle trinn (nøkler, sted, ny tegning).",
+        "menu_options": {
+          "devices": "Endre enheter (behold bildene)",
+          "user": "Endre alt (nøkler, sted, tegning)"
+        }
+      },
+      "devices": {
+        "title": "Enheter på huset",
+        "description": "Velg sensorene for boksene og flytene. Bildene beholdes.",
+        "data": {
+          "solar_power": "Solkraft",
+          "grid_power": "Netteffekt (+ import / - eksport)",
+          "battery_power": "Batterieffekt (+ lading / - utlading)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Lading av elbil",
+          "house_power": "Husets forbruk",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller vær)",
+          "wind_speed": "Lokal vindhastighet (snurrer turbinene)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Ekstra forespørsel",
           "description": "Tilleggsinstruksjoner."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Enheter på huset",
+        "description": "Velg sensorene for boksene og flytene. Bildene beholdes.",
+        "data": {
+          "solar_power": "Solkraft",
+          "grid_power": "Netteffekt (+ import / - eksport)",
+          "battery_power": "Batterieffekt (+ lading / - utlading)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Lading av elbil",
+          "house_power": "Husets forbruk",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller vær)",
+          "wind_speed": "Lokal vindhastighet (snurrer turbinene)"
         }
       }
     }

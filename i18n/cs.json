@@ -61,6 +61,29 @@
           "data": {
             "action": "Co dál?"
           }
+        },
+        "reconfigure": {
+          "title": "Překonfigurovat",
+          "description": "Změňte jen zařízení a ponechte obrázky, nebo projděte všechny kroky (klíče, poloha, nová kresba).",
+          "menu_options": {
+            "devices": "Změnit zařízení (ponechat obrázky)",
+            "user": "Změnit vše (klíče, poloha, kresba)"
+          }
+        },
+        "devices": {
+          "title": "Zařízení na domě",
+          "description": "Vyberte senzory pro rámečky a toky. Obrázky zůstanou zachovány.",
+          "data": {
+            "solar_power": "Výkon solárních panelů",
+            "grid_power": "Výkon sítě (+ odběr / - dodávka)",
+            "battery_power": "Výkon baterie (+ nabíjení / - vybíjení)",
+            "battery_soc": "Stav baterie",
+            "ev_power": "Výkon nabíjení elektromobilu",
+            "house_power": "Spotřeba domu",
+            "spot_price": "Spotová cena",
+            "outdoor_temperature": "Venkovní teplota (senzor nebo počasí)",
+            "wind_speed": "Místní rychlost větru (točí turbíny)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Další pokyn",
             "description": "Doplňující instrukce."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Zařízení na domě",
+          "description": "Vyberte senzory pro rámečky a toky. Obrázky zůstanou zachovány.",
+          "data": {
+            "solar_power": "Výkon solárních panelů",
+            "grid_power": "Výkon sítě (+ odběr / - dodávka)",
+            "battery_power": "Výkon baterie (+ nabíjení / - vybíjení)",
+            "battery_soc": "Stav baterie",
+            "ev_power": "Výkon nabíjení elektromobilu",
+            "house_power": "Spotřeba domu",
+            "spot_price": "Spotová cena",
+            "outdoor_temperature": "Venkovní teplota (senzor nebo počasí)",
+            "wind_speed": "Místní rychlost větru (točí turbíny)"
           }
         }
       }

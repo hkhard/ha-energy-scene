@@ -59,6 +59,29 @@
         "data": {
           "action": "Ce doriți să faceți?"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigurare",
+        "description": "Schimbați doar dispozitivele și păstrați imaginile, sau parcurgeți toți pașii (chei, locație, desen nou).",
+        "menu_options": {
+          "devices": "Schimbă dispozitivele (păstrează imaginile)",
+          "user": "Schimbă tot (chei, locație, desen)"
+        }
+      },
+      "devices": {
+        "title": "Dispozitivele casei",
+        "description": "Alegeți senzorii pentru casete și fluxuri. Imaginile se păstrează.",
+        "data": {
+          "solar_power": "Putere solară",
+          "grid_power": "Putere din rețea (+ import / - export)",
+          "battery_power": "Putere baterie (+ încărcare / - descărcare)",
+          "battery_soc": "Nivel baterie",
+          "ev_power": "Putere de încărcare a mașinii electrice",
+          "house_power": "Consumul casei",
+          "spot_price": "Preț spot",
+          "outdoor_temperature": "Temperatura exterioară (senzor sau meteo)",
+          "wind_speed": "Viteza vântului local (învârte turbinele)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Cerințe suplimentare",
           "description": "Instrucțiuni adiționale."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dispozitivele casei",
+        "description": "Alegeți senzorii pentru casete și fluxuri. Imaginile se păstrează.",
+        "data": {
+          "solar_power": "Putere solară",
+          "grid_power": "Putere din rețea (+ import / - export)",
+          "battery_power": "Putere baterie (+ încărcare / - descărcare)",
+          "battery_soc": "Nivel baterie",
+          "ev_power": "Putere de încărcare a mașinii electrice",
+          "house_power": "Consumul casei",
+          "spot_price": "Preț spot",
+          "outdoor_temperature": "Temperatura exterioară (senzor sau meteo)",
+          "wind_speed": "Viteza vântului local (învârte turbinele)"
         }
       }
     }

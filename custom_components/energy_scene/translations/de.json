@@ -59,6 +59,29 @@
         "data": {
           "action": "Wie geht es weiter?"
         }
+      },
+      "reconfigure": {
+        "title": "Neu konfigurieren",
+        "description": "Nur die Geräte ändern und die Bilder behalten, oder alle Schritte durchlaufen (Schlüssel, Standort, neue Zeichnung).",
+        "menu_options": {
+          "devices": "Geräte ändern (Bilder behalten)",
+          "user": "Alles ändern (Schlüssel, Standort, Zeichnung)"
+        }
+      },
+      "devices": {
+        "title": "Geräte am Haus",
+        "description": "Wähle die Sensoren für die Boxen und Flüsse. Die Bilder bleiben erhalten.",
+        "data": {
+          "solar_power": "Solarleistung",
+          "grid_power": "Netzleistung (+ Bezug / - Einspeisung)",
+          "battery_power": "Batterieleistung (+ Laden / - Entladen)",
+          "battery_soc": "Batteriestand",
+          "ev_power": "Ladeleistung Elektroauto",
+          "house_power": "Hausverbrauch",
+          "spot_price": "Spotpreis",
+          "outdoor_temperature": "Außentemperatur (Sensor oder Wetter)",
+          "wind_speed": "Lokale Windgeschwindigkeit (dreht die Windräder)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Zusätzlicher Hinweis",
           "description": "Zusätzliche Anweisungen."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Geräte am Haus",
+        "description": "Wähle die Sensoren für die Boxen und Flüsse. Die Bilder bleiben erhalten.",
+        "data": {
+          "solar_power": "Solarleistung",
+          "grid_power": "Netzleistung (+ Bezug / - Einspeisung)",
+          "battery_power": "Batterieleistung (+ Laden / - Entladen)",
+          "battery_soc": "Batteriestand",
+          "ev_power": "Ladeleistung Elektroauto",
+          "house_power": "Hausverbrauch",
+          "spot_price": "Spotpreis",
+          "outdoor_temperature": "Außentemperatur (Sensor oder Wetter)",
+          "wind_speed": "Lokale Windgeschwindigkeit (dreht die Windräder)"
         }
       }
     }

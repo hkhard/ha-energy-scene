@@ -59,6 +59,29 @@
         "data": {
           "action": "Ko darīt tālāk?"
         }
+      },
+      "reconfigure": {
+        "title": "Pārkonfigurēt",
+        "description": "Mainiet tikai ierīces un saglabājiet attēlus vai izejiet visus soļus (atslēgas, atrašanās vieta, jauns zīmējums).",
+        "menu_options": {
+          "devices": "Mainīt ierīces (saglabāt attēlus)",
+          "user": "Mainīt visu (atslēgas, atrašanās vieta, zīmējums)"
+        }
+      },
+      "devices": {
+        "title": "Mājas ierīces",
+        "description": "Izvēlieties sensorus lodziņiem un plūsmām. Attēli tiek saglabāti.",
+        "data": {
+          "solar_power": "Saules enerģija",
+          "grid_power": "Tīkla jauda (+ imports / - eksports)",
+          "battery_power": "Akumulatora jauda (+ uzlāde / - izlāde)",
+          "battery_soc": "Akumulatora līmenis",
+          "ev_power": "Elektroauto uzlādes jauda",
+          "house_power": "Mājas patēriņš",
+          "spot_price": "Spot cena",
+          "outdoor_temperature": "Āra temperatūra (sensors vai laikapstākļi)",
+          "wind_speed": "Vietējais vēja ātrums (griež turbīnas)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Papildu uzvedne",
           "description": "Papildu norādījumi."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mājas ierīces",
+        "description": "Izvēlieties sensorus lodziņiem un plūsmām. Attēli tiek saglabāti.",
+        "data": {
+          "solar_power": "Saules enerģija",
+          "grid_power": "Tīkla jauda (+ imports / - eksports)",
+          "battery_power": "Akumulatora jauda (+ uzlāde / - izlāde)",
+          "battery_soc": "Akumulatora līmenis",
+          "ev_power": "Elektroauto uzlādes jauda",
+          "house_power": "Mājas patēriņš",
+          "spot_price": "Spot cena",
+          "outdoor_temperature": "Āra temperatūra (sensors vai laikapstākļi)",
+          "wind_speed": "Vietējais vēja ātrums (griež turbīnas)"
         }
       }
     }

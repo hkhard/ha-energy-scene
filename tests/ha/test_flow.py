@@ -108,6 +108,8 @@ async def test_redraw_discards_candidate_and_reconfigure_keeps_scene(hass):
     # reconfigure: change entities only, keep the scene
     r = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id})
+    assert r["type"] == FlowResultType.MENU and r["step_id"] == "reconfigure"
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "user"})
     assert r["step_id"] == "user"
     r = await _run_flow(hass, r["flow_id"], {"ev_power": "sensor.ev", "regenerate": False})
     assert r["type"] == FlowResultType.ABORT and r["reason"] == "reconfigure_successful"
@@ -115,6 +117,48 @@ async def test_redraw_discards_candidate_and_reconfigure_keeps_scene(hass):
     manifest = json.loads(pathlib.Path(hass.config.path("www/energy_scene/scene.json")).read_text())
     assert manifest["entities"] == {"ev_power": "sensor.ev"}
     assert first not in json.dumps(manifest)  # the discarded first draft is gone
+
+
+async def _setup_with_scene(hass):
+    with patch("custom_components.energy_scene.scene.run_pipeline", side_effect=fake_pipeline):
+        r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        r = await _run_flow(hass, r["flow_id"], {"solar_power": "sensor.solar", "ev_power": "sensor.ev"})
+        await hass.async_block_till_done()
+        r = await hass.config_entries.flow.async_configure(r["flow_id"])
+        await hass.config_entries.flow.async_configure(r["flow_id"], {"action": "accept"})
+        await hass.async_block_till_done()
+    path = pathlib.Path(hass.config.path("www/energy_scene/scene.json"))
+    return hass.config_entries.async_entries(DOMAIN)[0], path, json.loads(path.read_text())["images"]
+
+
+async def test_reconfigure_devices_only_keeps_the_pictures(hass):
+    entry, path, images = await _setup_with_scene(hass)
+    with patch("custom_components.energy_scene.scene.run_pipeline", side_effect=AssertionError("no redraw")):
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "devices"})
+        assert r["type"] == FlowResultType.FORM and r["step_id"] == "devices"
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"solar_power": "sensor.pv2", "grid_power": "sensor.grid"})
+        assert r["type"] == FlowResultType.ABORT and r["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
+    manifest = json.loads(path.read_text())
+    assert manifest["images"] == images
+    assert manifest["entities"] == {"solar_power": "sensor.pv2", "grid_power": "sensor.grid"}
+    assert entry.data["google_api_key"] == "g" and "ev_power" not in entry.data
+
+
+async def test_options_change_devices_without_redrawing(hass):
+    entry, path, images = await _setup_with_scene(hass)
+    with patch("custom_components.energy_scene.scene.run_pipeline", side_effect=AssertionError("no redraw")):
+        r = await hass.config_entries.options.async_init(entry.entry_id)
+        assert r["type"] == FlowResultType.FORM and r["step_id"] == "init"
+        r = await hass.config_entries.options.async_configure(r["flow_id"], {"battery_soc": "sensor.soc"})
+        assert r["type"] == FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+    manifest = json.loads(path.read_text())
+    assert manifest["images"] == images
+    assert manifest["entities"] == {"battery_soc": "sensor.soc"}
+    assert entry.data["location"]["latitude"] == 59.3
 
 
 async def test_generation_error_offers_retry(hass):

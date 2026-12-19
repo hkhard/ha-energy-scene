@@ -59,6 +59,29 @@
         "data": {
           "action": "Vad vill du göra?"
         }
+      },
+      "reconfigure": {
+        "title": "Konfigurera om",
+        "description": "Ändra bara enheterna och behåll bilderna, eller gå igenom alla steg (nycklar, plats, ny teckning).",
+        "menu_options": {
+          "devices": "Ändra enheter (behåll bilderna)",
+          "user": "Ändra allt (nycklar, plats, teckning)"
+        }
+      },
+      "devices": {
+        "title": "Enheter på huset",
+        "description": "Välj sensorerna för rutorna och flödena. Bilderna behålls.",
+        "data": {
+          "solar_power": "Solcellseffekt",
+          "grid_power": "Näteffekt (+ köp / - sälj)",
+          "battery_power": "Batterieffekt (+ laddar / - urladdar)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Elbilsladdning",
+          "house_power": "Husets förbrukning",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller väder)",
+          "wind_speed": "Lokal vindhastighet (snurrar vindkraftverken)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Extra önskemål",
           "description": "Ytterligare instruktioner."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Enheter på huset",
+        "description": "Välj sensorerna för rutorna och flödena. Bilderna behålls.",
+        "data": {
+          "solar_power": "Solcellseffekt",
+          "grid_power": "Näteffekt (+ köp / - sälj)",
+          "battery_power": "Batterieffekt (+ laddar / - urladdar)",
+          "battery_soc": "Batterinivå",
+          "ev_power": "Elbilsladdning",
+          "house_power": "Husets förbrukning",
+          "spot_price": "Spotpris",
+          "outdoor_temperature": "Utetemperatur (sensor eller väder)",
+          "wind_speed": "Lokal vindhastighet (snurrar vindkraftverken)"
         }
       }
     }

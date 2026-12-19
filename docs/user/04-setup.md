@@ -51,9 +51,12 @@ in the picture.
 > If your grid sensor uses the opposite sign (+ export), choose it anyway and flip it later with
 > `invert: true` on the flow ([chapter 8](08-customising.md)).
 
-When you run **Reconfigure** and a scene already exists, there is an extra tick box,
-**Draw a new scene**. Leave it off to change sensors only (free and instant). Tick it to make a
-new drawing.
+To change only the sensors later, click **Configure** on the entry, or **Reconfigure** →
+**Change devices (keep the pictures)**. The pictures are kept and nothing is drawn.
+
+When you run **Reconfigure** → **Change everything** and a scene already exists, there is an
+extra tick box, **Draw a new scene**. Leave it off to keep the pictures. Tick it to make a new
+drawing.
 
 ## Step 4: Drawing (1 to 3 minutes)
 

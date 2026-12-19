@@ -61,6 +61,29 @@
           "data": {
             "action": "Co dalej?"
           }
+        },
+        "reconfigure": {
+          "title": "Skonfiguruj ponownie",
+          "description": "Zmień tylko urządzenia i zachowaj obrazy albo przejdź wszystkie kroki (klucze, lokalizacja, nowy rysunek).",
+          "menu_options": {
+            "devices": "Zmień urządzenia (zachowaj obrazy)",
+            "user": "Zmień wszystko (klucze, lokalizacja, rysunek)"
+          }
+        },
+        "devices": {
+          "title": "Urządzenia w domu",
+          "description": "Wybierz czujniki dla pól i przepływów. Obrazy zostaną zachowane.",
+          "data": {
+            "solar_power": "Moc słoneczna",
+            "grid_power": "Moc z sieci (+ import / - eksport)",
+            "battery_power": "Moc baterii (+ ładowanie / - rozładowanie)",
+            "battery_soc": "Poziom baterii",
+            "ev_power": "Moc ładowania samochodu elektrycznego",
+            "house_power": "Zużycie domu",
+            "spot_price": "Cena spot",
+            "outdoor_temperature": "Temperatura na zewnątrz (czujnik lub pogoda)",
+            "wind_speed": "Lokalna prędkość wiatru (obraca turbiny)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Dodatkowe polecenie",
             "description": "Dodatkowe instrukcje."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Urządzenia w domu",
+          "description": "Wybierz czujniki dla pól i przepływów. Obrazy zostaną zachowane.",
+          "data": {
+            "solar_power": "Moc słoneczna",
+            "grid_power": "Moc z sieci (+ import / - eksport)",
+            "battery_power": "Moc baterii (+ ładowanie / - rozładowanie)",
+            "battery_soc": "Poziom baterii",
+            "ev_power": "Moc ładowania samochodu elektrycznego",
+            "house_power": "Zużycie domu",
+            "spot_price": "Cena spot",
+            "outdoor_temperature": "Temperatura na zewnątrz (czujnik lub pogoda)",
+            "wind_speed": "Lokalna prędkość wiatru (obraca turbiny)"
           }
         }
       }

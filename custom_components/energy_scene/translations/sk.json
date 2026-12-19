@@ -59,6 +59,29 @@
         "data": {
           "action": "Čo ďalej?"
         }
+      },
+      "reconfigure": {
+        "title": "Prekonfigurovať",
+        "description": "Zmeňte len zariadenia a ponechajte obrázky, alebo prejdite všetky kroky (kľúče, poloha, nová kresba).",
+        "menu_options": {
+          "devices": "Zmeniť zariadenia (ponechať obrázky)",
+          "user": "Zmeniť všetko (kľúče, poloha, kresba)"
+        }
+      },
+      "devices": {
+        "title": "Zariadenia na dome",
+        "description": "Vyberte senzory pre rámčeky a toky. Obrázky zostanú zachované.",
+        "data": {
+          "solar_power": "Výkon solárnych panelov",
+          "grid_power": "Výkon siete (+ odber / - dodávka)",
+          "battery_power": "Výkon batérie (+ nabíjanie / - vybíjanie)",
+          "battery_soc": "Stav batérie",
+          "ev_power": "Výkon nabíjania elektromobilu",
+          "house_power": "Spotreba domu",
+          "spot_price": "Spotová cena",
+          "outdoor_temperature": "Vonkajšia teplota (senzor alebo počasie)",
+          "wind_speed": "Miestna rýchlosť vetra (točí turbíny)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Ďalší pokyn",
           "description": "Doplňujúce inštrukcie."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Zariadenia na dome",
+        "description": "Vyberte senzory pre rámčeky a toky. Obrázky zostanú zachované.",
+        "data": {
+          "solar_power": "Výkon solárnych panelov",
+          "grid_power": "Výkon siete (+ odber / - dodávka)",
+          "battery_power": "Výkon batérie (+ nabíjanie / - vybíjanie)",
+          "battery_soc": "Stav batérie",
+          "ev_power": "Výkon nabíjania elektromobilu",
+          "house_power": "Spotreba domu",
+          "spot_price": "Spotová cena",
+          "outdoor_temperature": "Vonkajšia teplota (senzor alebo počasie)",
+          "wind_speed": "Miestna rýchlosť vetra (točí turbíny)"
         }
       }
     }

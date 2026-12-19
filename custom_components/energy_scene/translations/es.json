@@ -59,6 +59,29 @@
         "data": {
           "action": "¿Qué quieres hacer?"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar",
+        "description": "Cambia solo los dispositivos y conserva las imágenes, o recorre todos los pasos (claves, ubicación, nuevo dibujo).",
+        "menu_options": {
+          "devices": "Cambiar dispositivos (conservar imágenes)",
+          "user": "Cambiar todo (claves, ubicación, dibujo)"
+        }
+      },
+      "devices": {
+        "title": "Dispositivos de la casa",
+        "description": "Elige los sensores para las cajas y los flujos. Las imágenes se conservan.",
+        "data": {
+          "solar_power": "Potencia solar",
+          "grid_power": "Potencia de red (+ importación / - exportación)",
+          "battery_power": "Potencia de la batería (+ carga / - descarga)",
+          "battery_soc": "Nivel de la batería",
+          "ev_power": "Potencia de carga del vehículo eléctrico",
+          "house_power": "Consumo de la casa",
+          "spot_price": "Precio spot",
+          "outdoor_temperature": "Temperatura exterior (sensor o meteorología)",
+          "wind_speed": "Velocidad del viento local (hace girar los aerogeneradores)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Instrucción adicional",
           "description": "Instrucciones adicionales."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dispositivos de la casa",
+        "description": "Elige los sensores para las cajas y los flujos. Las imágenes se conservan.",
+        "data": {
+          "solar_power": "Potencia solar",
+          "grid_power": "Potencia de red (+ importación / - exportación)",
+          "battery_power": "Potencia de la batería (+ carga / - descarga)",
+          "battery_soc": "Nivel de la batería",
+          "ev_power": "Potencia de carga del vehículo eléctrico",
+          "house_power": "Consumo de la casa",
+          "spot_price": "Precio spot",
+          "outdoor_temperature": "Temperatura exterior (sensor o meteorología)",
+          "wind_speed": "Velocidad del viento local (hace girar los aerogeneradores)"
         }
       }
     }

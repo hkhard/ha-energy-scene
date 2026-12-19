@@ -59,6 +59,29 @@
         "data": {
           "action": "Mis nüüd?"
         }
+      },
+      "reconfigure": {
+        "title": "Seadista uuesti",
+        "description": "Muuda ainult seadmeid ja säilita pildid või läbi kõik sammud (võtmed, asukoht, uus joonistus).",
+        "menu_options": {
+          "devices": "Muuda seadmeid (säilita pildid)",
+          "user": "Muuda kõike (võtmed, asukoht, joonistus)"
+        }
+      },
+      "devices": {
+        "title": "Maja seadmed",
+        "description": "Vali andurid kastide ja voogude jaoks. Pildid säilivad.",
+        "data": {
+          "solar_power": "Päikeseenergia võimsus",
+          "grid_power": "Võrgu võimsus (+ import / - eksport)",
+          "battery_power": "Aku võimsus (+ laadimine / - tühjendamine)",
+          "battery_soc": "Aku laetus",
+          "ev_power": "Elektriauto laadimisvõimsus",
+          "house_power": "Maja tarbimine",
+          "spot_price": "Börsihind",
+          "outdoor_temperature": "Välistemperatuur (andur või ilm)",
+          "wind_speed": "Kohalik tuulekiirus (paneb tuulikud pöörlema)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Lisajuhis",
           "description": "Täiendavad juhised."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Maja seadmed",
+        "description": "Vali andurid kastide ja voogude jaoks. Pildid säilivad.",
+        "data": {
+          "solar_power": "Päikeseenergia võimsus",
+          "grid_power": "Võrgu võimsus (+ import / - eksport)",
+          "battery_power": "Aku võimsus (+ laadimine / - tühjendamine)",
+          "battery_soc": "Aku laetus",
+          "ev_power": "Elektriauto laadimisvõimsus",
+          "house_power": "Maja tarbimine",
+          "spot_price": "Börsihind",
+          "outdoor_temperature": "Välistemperatuur (andur või ilm)",
+          "wind_speed": "Kohalik tuulekiirus (paneb tuulikud pöörlema)"
         }
       }
     }

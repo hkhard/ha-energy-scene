@@ -59,6 +59,29 @@
         "data": {
           "action": "Mi legyen most?"
         }
+      },
+      "reconfigure": {
+        "title": "Újrakonfigurálás",
+        "description": "Csak az eszközöket módosítsa és tartsa meg a képeket, vagy menjen végig minden lépésen (kulcsok, hely, új rajz).",
+        "menu_options": {
+          "devices": "Eszközök módosítása (képek megtartása)",
+          "user": "Minden módosítása (kulcsok, hely, rajz)"
+        }
+      },
+      "devices": {
+        "title": "Eszközök a házon",
+        "description": "Válassza ki a dobozok és áramlások érzékelőit. A képek megmaradnak.",
+        "data": {
+          "solar_power": "Napelemes teljesítmény",
+          "grid_power": "Hálózati teljesítmény (+ vétel / - betáplálás)",
+          "battery_power": "Akkumulátor teljesítménye (+ töltés / - kisütés)",
+          "battery_soc": "Akkumulátor töltöttsége",
+          "ev_power": "Elektromos autó töltési teljesítménye",
+          "house_power": "Házi fogyasztás",
+          "spot_price": "Spot ár",
+          "outdoor_temperature": "Külső hőmérséklet (érzékelő vagy időjárás)",
+          "wind_speed": "Helyi szélsebesség (forgatja a turbinákat)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "További utasítás",
           "description": "Kiegészítő utasítások."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Eszközök a házon",
+        "description": "Válassza ki a dobozok és áramlások érzékelőit. A képek megmaradnak.",
+        "data": {
+          "solar_power": "Napelemes teljesítmény",
+          "grid_power": "Hálózati teljesítmény (+ vétel / - betáplálás)",
+          "battery_power": "Akkumulátor teljesítménye (+ töltés / - kisütés)",
+          "battery_soc": "Akkumulátor töltöttsége",
+          "ev_power": "Elektromos autó töltési teljesítménye",
+          "house_power": "Házi fogyasztás",
+          "spot_price": "Spot ár",
+          "outdoor_temperature": "Külső hőmérséklet (érzékelő vagy időjárás)",
+          "wind_speed": "Helyi szélsebesség (forgatja a turbinákat)"
         }
       }
     }

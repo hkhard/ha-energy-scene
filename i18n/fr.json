@@ -61,6 +61,29 @@
           "data": {
             "action": "Que souhaitez-vous faire ?"
           }
+        },
+        "reconfigure": {
+          "title": "Reconfigurer",
+          "description": "Modifier seulement les appareils en gardant les images, ou repasser par toutes les étapes (clés, emplacement, nouveau dessin).",
+          "menu_options": {
+            "devices": "Modifier les appareils (garder les images)",
+            "user": "Tout modifier (clés, emplacement, dessin)"
+          }
+        },
+        "devices": {
+          "title": "Appareils de la maison",
+          "description": "Choisissez les capteurs des cases et des flux. Les images sont conservées.",
+          "data": {
+            "solar_power": "Puissance solaire",
+            "grid_power": "Puissance du réseau (+ import / - export)",
+            "battery_power": "Puissance de la batterie (+ charge / - décharge)",
+            "battery_soc": "Niveau de la batterie",
+            "ev_power": "Puissance de recharge du véhicule électrique",
+            "house_power": "Consommation de la maison",
+            "spot_price": "Prix spot",
+            "outdoor_temperature": "Température extérieure (capteur ou météo)",
+            "wind_speed": "Vitesse du vent locale (fait tourner les éoliennes)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Instructions supplémentaires",
             "description": "Instructions complémentaires."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Appareils de la maison",
+          "description": "Choisissez les capteurs des cases et des flux. Les images sont conservées.",
+          "data": {
+            "solar_power": "Puissance solaire",
+            "grid_power": "Puissance du réseau (+ import / - export)",
+            "battery_power": "Puissance de la batterie (+ charge / - décharge)",
+            "battery_soc": "Niveau de la batterie",
+            "ev_power": "Puissance de recharge du véhicule électrique",
+            "house_power": "Consommation de la maison",
+            "spot_price": "Prix spot",
+            "outdoor_temperature": "Température extérieure (capteur ou météo)",
+            "wind_speed": "Vitesse du vent locale (fait tourner les éoliennes)"
           }
         }
       }

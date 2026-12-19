@@ -59,6 +59,29 @@
         "data": {
           "action": "Ką daryti toliau?"
         }
+      },
+      "reconfigure": {
+        "title": "Konfigūruoti iš naujo",
+        "description": "Keiskite tik įrenginius ir palikite paveikslėlius arba pereikite visus žingsnius (raktai, vieta, naujas piešinys).",
+        "menu_options": {
+          "devices": "Keisti įrenginius (palikti paveikslėlius)",
+          "user": "Keisti viską (raktai, vieta, piešinys)"
+        }
+      },
+      "devices": {
+        "title": "Namo įrenginiai",
+        "description": "Pasirinkite jutiklius langeliams ir srautams. Paveikslėliai paliekami.",
+        "data": {
+          "solar_power": "Saulės energija",
+          "grid_power": "Tinklo galia (+ importas / - eksportas)",
+          "battery_power": "Baterijos galia (+ kraunama / - iškraunama)",
+          "battery_soc": "Baterijos lygis",
+          "ev_power": "Elektromobilio kroviklio galia",
+          "house_power": "Namo vartojimas",
+          "spot_price": "Biržos kaina",
+          "outdoor_temperature": "Lauko temperatūra (jutiklis ar orai)",
+          "wind_speed": "Vietinis vėjo greitis (sukasi jėgainės)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Papildoma užklausa",
           "description": "Papildomi nurodymai."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Namo įrenginiai",
+        "description": "Pasirinkite jutiklius langeliams ir srautams. Paveikslėliai paliekami.",
+        "data": {
+          "solar_power": "Saulės energija",
+          "grid_power": "Tinklo galia (+ importas / - eksportas)",
+          "battery_power": "Baterijos galia (+ kraunama / - iškraunama)",
+          "battery_soc": "Baterijos lygis",
+          "ev_power": "Elektromobilio kroviklio galia",
+          "house_power": "Namo vartojimas",
+          "spot_price": "Biržos kaina",
+          "outdoor_temperature": "Lauko temperatūra (jutiklis ar orai)",
+          "wind_speed": "Vietinis vėjo greitis (sukasi jėgainės)"
         }
       }
     }

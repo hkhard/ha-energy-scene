@@ -59,6 +59,29 @@
         "data": {
           "action": "E agora?"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar",
+        "description": "Altere apenas os dispositivos e mantenha as imagens, ou percorra todos os passos (chaves, localização, novo desenho).",
+        "menu_options": {
+          "devices": "Alterar dispositivos (manter imagens)",
+          "user": "Alterar tudo (chaves, localização, desenho)"
+        }
+      },
+      "devices": {
+        "title": "Dispositivos da casa",
+        "description": "Escolha os sensores para as caixas e os fluxos. As imagens são mantidas.",
+        "data": {
+          "solar_power": "Potência solar",
+          "grid_power": "Potência da rede (+ importação / - exportação)",
+          "battery_power": "Potência da bateria (+ carga / - descarga)",
+          "battery_soc": "Nível da bateria",
+          "ev_power": "Potência de carregamento do carro elétrico",
+          "house_power": "Consumo da casa",
+          "spot_price": "Preço spot",
+          "outdoor_temperature": "Temperatura exterior (sensor ou meteorologia)",
+          "wind_speed": "Velocidade do vento local (faz girar as turbinas)"
+        }
       }
     }
   },
@@ -190,6 +213,25 @@
         "extra_prompt": {
           "name": "Pedido extra",
           "description": "Instruções adicionais."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Dispositivos da casa",
+        "description": "Escolha os sensores para as caixas e os fluxos. As imagens são mantidas.",
+        "data": {
+          "solar_power": "Potência solar",
+          "grid_power": "Potência da rede (+ importação / - exportação)",
+          "battery_power": "Potência da bateria (+ carga / - descarga)",
+          "battery_soc": "Nível da bateria",
+          "ev_power": "Potência de carregamento do carro elétrico",
+          "house_power": "Consumo da casa",
+          "spot_price": "Preço spot",
+          "outdoor_temperature": "Temperatura exterior (sensor ou meteorologia)",
+          "wind_speed": "Velocidade do vento local (faz girar as turbinas)"
         }
       }
     }

@@ -61,6 +61,29 @@
           "data": {
             "action": "What now?"
           }
+        },
+        "reconfigure": {
+          "title": "Reconfigure",
+          "description": "Change only the devices and keep the pictures, or go through every step (keys, location, new drawing).",
+          "menu_options": {
+            "devices": "Change devices (keep the pictures)",
+            "user": "Change everything (keys, location, drawing)"
+          }
+        },
+        "devices": {
+          "title": "Devices on the house",
+          "description": "Pick the sensors for the boxes and flows. The pictures are kept.",
+          "data": {
+            "solar_power": "Solar power",
+            "grid_power": "Grid power (+ import / - export)",
+            "battery_power": "Battery power (+ charge / - discharge)",
+            "battery_soc": "Battery level",
+            "ev_power": "EV charging power",
+            "house_power": "House consumption",
+            "spot_price": "Spot price",
+            "outdoor_temperature": "Outdoor temperature (sensor or weather)",
+            "wind_speed": "Local wind speed (spins the turbines)"
+          }
         }
       }
     },
@@ -159,6 +182,25 @@
           "extra_prompt": {
             "name": "Extra prompt",
             "description": "Additional instructions."
+          }
+        }
+      }
+    },
+    "options": {
+      "step": {
+        "init": {
+          "title": "Devices on the house",
+          "description": "Pick the sensors for the boxes and flows. The pictures are kept.",
+          "data": {
+            "solar_power": "Solar power",
+            "grid_power": "Grid power (+ import / - export)",
+            "battery_power": "Battery power (+ charge / - discharge)",
+            "battery_soc": "Battery level",
+            "ev_power": "EV charging power",
+            "house_power": "House consumption",
+            "spot_price": "Spot price",
+            "outdoor_temperature": "Outdoor temperature (sensor or weather)",
+            "wind_speed": "Local wind speed (spins the turbines)"
           }
         }
       }
